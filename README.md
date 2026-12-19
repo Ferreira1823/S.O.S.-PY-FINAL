@@ -18,11 +18,23 @@ La identidad visible debe mantenerse uniforme en títulos, encabezados, pantalla
 - `mobile/police_response_app/`: aplicación móvil policial Flutter.
 - `docs/`: arquitectura, seguridad, auditorías, contratos y estado de fases.
 
-**Estado del repositorio:** actualmente contiene este README y documentos de las fases 3 y 4A. Los códigos completos del dashboard y las aplicaciones Flutter aún no están publicados en este repositorio; su incorporación se hará después de revisar configuración Firebase y secretos.
+## Informes publicados
+
+- `docs/FASE3_ESTRUCTURA_ANDROID_APP_POLICIAL.md`
+- `docs/FASE4A_VERIFICACION_BASE_INTEGRADA_2026-12-19.md`
+- `docs/FASE4B_IDENTIDAD_OFICIAL_SOS_PY_FINAL_JORGE_FERREIRA_2026-12-19.md`
+- `docs/FASE5C_AVANCE_COMPONENTE_APP_POLICIAL.md`
+- `docs/FASE5C_ADDENDUM_BACKEND_FINALIZACION_POLICIAL.md`
+- `docs/FASE5D_AVANCE_COMPONENTE_EVIDENCIA_PERFIL.md`
+- `docs/FASE5E_AVANCE_COMPONENTE_INTEGRACIONES_IA_SERVICIOS.md`
+
+**Estado del repositorio:** actualmente contiene documentación, no los códigos completos del dashboard ni de las aplicaciones Flutter. Los paquetes de trabajo se están preparando y revisando antes de incorporar el código fuente completo. No se publicarán secretos, credenciales Firebase, archivos `.env`, keystores ni datos personales.
 
 ## Estado de validación
 
-La base de trabajo ha superado pruebas automatizadas Node y SQLite descritas en `docs/FASE4A_VERIFICACION_BASE_INTEGRADA_2026-12-19.md`. No debe considerarse un sistema listo para emergencias reales: aún requiere builds Flutter/Android y dashboard, pruebas end-to-end con servicios institucionales, dispositivos físicos y validación de seguridad operacional.
+La copia de trabajo integrada pasó **21 pruebas Node y 10 pruebas SQLite** en la última ejecución local. Los builds TypeScript y Flutter no se ejecutaron en este entorno: faltan dependencias npm y Flutter/Dart SDK. Tampoco se han completado pruebas end-to-end con Firebase institucional, dispositivos físicos, la central oficial 911 ni CCTV.
+
+**No considerar este repositorio ni los paquetes de trabajo como sistema certificado o listo para atender emergencias reales.**
 
 ## Seguridad
 
