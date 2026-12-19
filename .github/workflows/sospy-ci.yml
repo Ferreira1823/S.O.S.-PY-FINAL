@@ -26,24 +26,38 @@ jobs:
   dashboard:
     name: Dashboard — tests y build
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: dashboard/emergency-dashboard-master
     steps:
       - uses: actions/checkout@v4
+      - name: Detectar código del dashboard
+        id: detect
+        shell: bash
+        run: |
+          if [ -f dashboard/emergency-dashboard-master/package.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "Código del dashboard aún no está incorporado al repositorio; se omite este job."
+          fi
       - uses: actions/setup-node@v4
+        if: ${{ steps.detect.outputs.present == 'true' }}
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: dashboard/emergency-dashboard-master/package-lock.json
       - name: Instalar dependencias bloqueadas
+        if: ${{ steps.detect.outputs.present == 'true' }}
+        working-directory: dashboard/emergency-dashboard-master
         run: npm ci --no-audit --no-fund
       - name: Pruebas de autorización y flujos
+        if: ${{ steps.detect.outputs.present == 'true' }}
+        working-directory: dashboard/emergency-dashboard-master
         run: |
           npm run test:authz --if-present
           npm run test:mobile-auth --if-present
           npm run test:location-quality --if-present
       - name: Build de producción del panel
+        if: ${{ steps.detect.outputs.present == 'true' }}
+        working-directory: dashboard/emergency-dashboard-master
         run: npm run build
 
   flutter:
@@ -54,14 +68,33 @@ jobs:
       SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64: ${{ secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 }}
     steps:
       - uses: actions/checkout@v4
+      - name: Detectar proyectos Flutter
+        id: detect
+        shell: bash
+        run: |
+          if [ -f mobile/panic_button_flutter-master/pubspec.yaml ]; then
+            echo "citizen=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "citizen=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -f mobile/police_response_app/pubspec.yaml ]; then
+            echo "police=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "police=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ ! -f mobile/panic_button_flutter-master/pubspec.yaml ] && [ ! -f mobile/police_response_app/pubspec.yaml ]; then
+            echo "No hay proyectos Flutter incorporados al repositorio; se omite el job."
+          fi
       - uses: subosito/flutter-action@v2
+        if: ${{ steps.detect.outputs.citizen == 'true' || steps.detect.outputs.police == 'true' }}
         with:
           channel: stable
           cache: true
       - name: Versión Flutter y Dart
+        if: ${{ steps.detect.outputs.citizen == 'true' || steps.detect.outputs.police == 'true' }}
         run: flutter --version
       - name: Inyectar Firebase de pruebas para app ciudadana
-        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
+        if: ${{ steps.detect.outputs.citizen == 'true' && env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 }}
           FIREBASE_OPTIONS_DART_BASE64: ${{ secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 }}
@@ -72,38 +105,28 @@ jobs:
           printf '%s' "$FIREBASE_OPTIONS_DART_BASE64" | base64 --decode > lib/firebase_options.dart
           test -s android/app/google-services.json
           test -s lib/firebase_options.dart
-      - name: App ciudadana — dependencias
-        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
+      - name: App ciudadana — dependencias, análisis y pruebas
+        if: ${{ steps.detect.outputs.citizen == 'true' && env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
         working-directory: mobile/panic_button_flutter-master
-        run: flutter pub get
-      - name: App ciudadana — análisis estático
-        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
-        working-directory: mobile/panic_button_flutter-master
-        run: flutter analyze
-      - name: App ciudadana — pruebas
-        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
-        working-directory: mobile/panic_button_flutter-master
-        run: flutter test
-      - name: Build APK debug de app ciudadana
-        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
-        working-directory: mobile/panic_button_flutter-master
-        run: flutter build apk --debug
-      - name: Publicar APK debug como artefacto
-        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --debug
+      - name: App ciudadana — build omitido por falta de Firebase de staging
+        if: ${{ steps.detect.outputs.citizen == 'true' && (env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 == '' || env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 == '') }}
+        run: echo "Pendiente configurar secretos Firebase de staging; no se compila con credenciales de otro ambiente."
+      - name: Publicar APK debug ciudadano
+        if: ${{ steps.detect.outputs.citizen == 'true' && env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: sospy-citizen-debug-apk
           path: mobile/panic_button_flutter-master/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
-      - name: App ciudadana — build omitido por falta de configuración Firebase de pruebas
-        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 == '' || env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 == '' }}
-        run: echo "Pendiente configurar los dos secretos Firebase de staging; no se compila con credenciales de otro ambiente."
-      - name: App policial — dependencias
+      - name: App policial — dependencias, análisis y pruebas
+        if: ${{ steps.detect.outputs.police == 'true' }}
         working-directory: mobile/police_response_app
-        run: flutter pub get
-      - name: App policial — análisis estático
-        working-directory: mobile/police_response_app
-        run: flutter analyze
-      - name: App policial — pruebas
-        working-directory: mobile/police_response_app
-        run: flutter test
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
