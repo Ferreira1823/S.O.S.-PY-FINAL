@@ -1,7 +1,15 @@
-# S.O.S.PY FINAL — Fase 3: estructura Android de la app policial
+# S.O.S PY FINAL — JORGE FERREIRA
+## Fase 3: estructura Android de la app policial
 
+**Titularidad e identidad visible del proyecto:** S.O.S PY FINAL — Jorge Ferreira.
 **Fecha:** 19-12-2026  
 **Estado:** scaffold Android incorporado y revisión estática básica; compilación aún no ejecutada.
+
+## Identidad de la aplicación
+
+- Nombre visible previsto: **S.O.S PY FINAL — Policía**.
+- Identificador técnico provisional: `com.sospy.police_response` (se conserva hasta validar Firebase, Gradle y dependencias).
+- La marca visible no debe confundirse con el package ID interno, que no se renombra sin una migración técnica controlada.
 
 ## Trabajo realizado
 
@@ -11,7 +19,6 @@
 - Se incorporaron permisos de red, notificaciones, ubicación precisa/aproximada, ubicación en segundo plano y servicio foreground de ubicación.
 - Se integró la declaración del servicio `flutter_background_service` y el canal de notificaciones Firebase.
 - Se añadió el recurso drawable requerido por el servicio.
-- Se definió `com.sospy.police_response` como identificador provisional, pendiente de confirmación institucional.
 - Google Services se activa sólo si existe el `google-services.json` propio de esta app. No se copió el archivo de la app ciudadana.
 - Se añadieron exclusiones para configuraciones locales y credenciales al `.gitignore`.
 
