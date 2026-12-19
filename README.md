@@ -29,6 +29,7 @@ La identidad visible debe mantenerse uniforme en títulos, encabezados, pantalla
 - `docs/FASE5E_AVANCE_COMPONENTE_INTEGRACIONES_IA_SERVICIOS.md`
 - `docs/FASE6_IDENTIDAD_SEGURA_CREDENCIAL_QR_IA_APOYO_OPERATIVO.md`
 - `docs/PLAN_PREPARACION_PILOTO_2027-01-15.md` — calendario, alcance mínimo, criterios GO/NO-GO y riesgos para el piloto del 15 de enero de 2027.
+- `docs/REGISTRO_AVANCE_PILOTO_2026-12-19.md` — recuperación del paquete integrado, verificación reproducida y bloqueos de compilación.
 
 La Fase 6 especifica el registro mediante cédula, OCR con confirmación del ciudadano, prueba de vida, consentimiento personalizado por voz, sesión persistente revocable, credencial digital con QR temporal y capacidades de IA operativa sujetas a fuentes oficiales, permisos y revisión humana. Es una especificación; no se presenta como funcionalidad ya implementada.
 
