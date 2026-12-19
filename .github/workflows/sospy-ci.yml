@@ -1,0 +1,101 @@
+name: S.O.S.PY FINAL CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - "mobile/**"
+      - ".github/workflows/sospy-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - "mobile/**"
+      - ".github/workflows/sospy-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sospy-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dashboard:
+    name: Dashboard — tests y build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard/emergency-dashboard-master
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/emergency-dashboard-master/package-lock.json
+      - name: Instalar dependencias bloqueadas
+        run: npm ci --no-audit --no-fund
+      - name: Pruebas de autorización y flujos
+        run: |
+          npm run test:authz --if-present
+          npm run test:mobile-auth --if-present
+          npm run test:location-quality --if-present
+      - name: Build de producción del panel
+        run: npm run build
+
+  flutter:
+    name: Flutter — análisis y pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Versión Flutter y Dart
+        run: flutter --version
+      - name: App ciudadana — dependencias
+        working-directory: mobile/panic_button_flutter-master
+        run: flutter pub get
+      - name: App ciudadana — análisis estático
+        working-directory: mobile/panic_button_flutter-master
+        run: flutter analyze
+      - name: App ciudadana — pruebas
+        working-directory: mobile/panic_button_flutter-master
+        run: flutter test
+      - name: Configuración Firebase ciudadana para build de prueba
+        if: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 }}
+          FIREBASE_OPTIONS_DART_BASE64: ${{ secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 }}
+        working-directory: mobile/panic_button_flutter-master
+        run: |
+          mkdir -p android/app
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
+          printf '%s' "$FIREBASE_OPTIONS_DART_BASE64" | base64 --decode > lib/firebase_options.dart
+          test -s android/app/google-services.json
+          test -s lib/firebase_options.dart
+      - name: Build APK debug de app ciudadana
+        if: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
+        working-directory: mobile/panic_button_flutter-master
+        run: flutter build apk --debug
+      - name: Publicar APK debug como artefacto
+        if: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sospy-citizen-debug-apk
+          path: mobile/panic_button_flutter-master/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+      - name: App policial — dependencias
+        working-directory: mobile/police_response_app
+        run: flutter pub get
+      - name: App policial — análisis estático
+        working-directory: mobile/police_response_app
+        run: flutter analyze
+      - name: App policial — pruebas
+        working-directory: mobile/police_response_app
+        run: flutter test
+
