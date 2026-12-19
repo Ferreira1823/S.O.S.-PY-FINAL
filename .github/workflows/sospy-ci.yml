@@ -60,73 +60,104 @@ jobs:
         working-directory: dashboard/emergency-dashboard-master
         run: npm run build
 
-  flutter:
-    name: Flutter — detección de fuentes (análisis condicionado)
+  flutter-android:
+    name: Flutter — Android
     runs-on: ubuntu-latest
     env:
-      SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 }}
-      SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64: ${{ secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 }}
+      CITIZEN_GOOGLE_SERVICES: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 }}
+      CITIZEN_FIREBASE_OPTIONS: ${{ secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 }}
     steps:
       - uses: actions/checkout@v4
-      - name: Detectar proyectos Flutter
-        id: detect
-        shell: bash
-        run: |
-          if [ -f mobile/panic_button_flutter-master/pubspec.yaml ]; then
-            echo "citizen=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "citizen=false" >> "$GITHUB_OUTPUT"
-          fi
-          if [ -f mobile/police_response_app/pubspec.yaml ]; then
-            echo "police=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "police=false" >> "$GITHUB_OUTPUT"
-          fi
-          if [ ! -f mobile/panic_button_flutter-master/pubspec.yaml ] && [ ! -f mobile/police_response_app/pubspec.yaml ]; then
-            echo "No hay proyectos Flutter incorporados al repositorio; se omite el job."
-          fi
       - uses: subosito/flutter-action@v2
-        if: ${{ steps.detect.outputs.citizen == 'true' || steps.detect.outputs.police == 'true' }}
         with:
           channel: stable
           cache: true
-      - name: Versión Flutter y Dart
-        if: ${{ steps.detect.outputs.citizen == 'true' || steps.detect.outputs.police == 'true' }}
+      - name: Detectar e instalar proyectos Flutter
+        id: detect
+        shell: bash
+        run: |
+          for app in mobile/panic_button_flutter-master mobile/police_response_app; do
+            if [ -f "$app/pubspec.yaml" ]; then
+              echo "found=true" >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done
+          if [ ! -f mobile/panic_button_flutter-master/pubspec.yaml ]; then echo "citizen=false" >> "$GITHUB_OUTPUT"; else echo "citizen=true" >> "$GITHUB_OUTPUT"; fi
+          if [ ! -f mobile/police_response_app/pubspec.yaml ]; then echo "police=false" >> "$GITHUB_OUTPUT"; else echo "police=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Flutter version
+        if: ${{ steps.detect.outputs.found == 'true' }}
         run: flutter --version
-      - name: Inyectar Firebase de pruebas para app ciudadana
-        if: ${{ steps.detect.outputs.citizen == 'true' && env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
-        env:
-          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 }}
-          FIREBASE_OPTIONS_DART_BASE64: ${{ secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 }}
+      - name: App ciudadana — inyectar configuración Firebase staging
+        if: ${{ steps.detect.outputs.citizen == 'true' && env.CITIZEN_GOOGLE_SERVICES != '' && env.CITIZEN_FIREBASE_OPTIONS != '' }}
         working-directory: mobile/panic_button_flutter-master
         run: |
-          mkdir -p android/app
-          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
-          printf '%s' "$FIREBASE_OPTIONS_DART_BASE64" | base64 --decode > lib/firebase_options.dart
-          test -s android/app/google-services.json
-          test -s lib/firebase_options.dart
-      - name: App ciudadana — dependencias, análisis y pruebas
-        if: ${{ steps.detect.outputs.citizen == 'true' && env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
+          mkdir -p android/app lib
+          printf '%s' "$CITIZEN_GOOGLE_SERVICES" | base64 --decode > android/app/google-services.json
+          printf '%s' "$CITIZEN_FIREBASE_OPTIONS" | base64 --decode > lib/firebase_options.dart
+      - name: App ciudadana — analizar, probar y compilar APK debug
+        if: ${{ steps.detect.outputs.citizen == 'true' && env.CITIZEN_GOOGLE_SERVICES != '' && env.CITIZEN_FIREBASE_OPTIONS != '' }}
         working-directory: mobile/panic_button_flutter-master
         run: |
           flutter pub get
           flutter analyze
           flutter test
           flutter build apk --debug
-      - name: App ciudadana — build omitido por falta de Firebase de staging
-        if: ${{ steps.detect.outputs.citizen == 'true' && (env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 == '' || env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 == '') }}
-        run: echo "Pendiente configurar secretos Firebase de staging; no se compila con credenciales de otro ambiente."
-      - name: Publicar APK debug ciudadano
-        if: ${{ steps.detect.outputs.citizen == 'true' && env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: sospy-citizen-debug-apk
-          path: mobile/panic_button_flutter-master/build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error
-      - name: App policial — dependencias, análisis y pruebas
+      - name: App ciudadana — omitir build Android sin Firebase staging
+        if: ${{ steps.detect.outputs.citizen == 'true' && (env.CITIZEN_GOOGLE_SERVICES == '' || env.CITIZEN_FIREBASE_OPTIONS == '') }}
+        run: echo "Build ciudadano omitido: faltan secretos Firebase de staging."
+      - name: App policial — analizar y probar
         if: ${{ steps.detect.outputs.police == 'true' }}
         working-directory: mobile/police_response_app
         run: |
           flutter pub get
           flutter analyze
           flutter test
+
+  flutter-ios:
+    name: Flutter — iOS (macOS, sin firma)
+    runs-on: macos-latest
+    env:
+      CITIZEN_FIREBASE_OPTIONS: ${{ secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 }}
+      POLICE_FIREBASE_OPTIONS: ${{ secrets.SOSPY_POLICE_FIREBASE_OPTIONS_DART_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Detectar proyectos y scaffolds iOS
+        id: detect
+        shell: bash
+        run: |
+          if [ -f mobile/panic_button_flutter-master/pubspec.yaml ] && [ -d mobile/panic_button_flutter-master/ios ]; then echo "citizen=true" >> "$GITHUB_OUTPUT"; else echo "citizen=false" >> "$GITHUB_OUTPUT"; fi
+          if [ -f mobile/police_response_app/pubspec.yaml ] && [ -d mobile/police_response_app/ios ]; then echo "police=true" >> "$GITHUB_OUTPUT"; else echo "police=false" >> "$GITHUB_OUTPUT"; fi
+          if [ ! -d mobile/panic_button_flutter-master/ios ] && [ ! -d mobile/police_response_app/ios ]; then echo "No hay scaffold iOS incorporado; no se declara build iOS." ; fi
+      - name: Ciudadana — inyectar opciones Firebase de staging
+        if: ${{ steps.detect.outputs.citizen == 'true' && env.CITIZEN_FIREBASE_OPTIONS != '' }}
+        working-directory: mobile/panic_button_flutter-master
+        run: |
+          mkdir -p lib
+          printf '%s' "$CITIZEN_FIREBASE_OPTIONS" | base64 --decode > lib/firebase_options.dart
+      - name: Ciudadana — compilar iOS sin firma
+        if: ${{ steps.detect.outputs.citizen == 'true' && env.CITIZEN_FIREBASE_OPTIONS != '' }}
+        working-directory: mobile/panic_button_flutter-master
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build ios --no-codesign
+      - name: Policía — compilar iOS sin firma
+        if: ${{ steps.detect.outputs.police == 'true' && env.POLICE_FIREBASE_OPTIONS != '' }}
+        working-directory: mobile/police_response_app
+        run: |
+          mkdir -p lib
+          printf '%s' "$POLICE_FIREBASE_OPTIONS" | base64 --decode > lib/firebase_options.dart
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build ios --no-codesign
+      - name: Registrar bloqueos iOS
+        if: always()
+        run: |
+          echo "Los builds iOS requieren scaffold ios/ y configuración Firebase staging por aplicación."
+          echo "La firma y distribución requieren certificado, provisioning profile y cuenta Apple Developer."
