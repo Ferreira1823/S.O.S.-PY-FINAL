@@ -30,7 +30,7 @@ La identidad visible debe mantenerse uniforme en títulos, encabezados, pantalla
 - `docs/FASE6_IDENTIDAD_SEGURA_CREDENCIAL_QR_IA_APOYO_OPERATIVO.md`
 - `docs/PLAN_PREPARACION_PILOTO_2027-01-15.md` — calendario, alcance mínimo, criterios GO/NO-GO y riesgos para el piloto del 15 de enero de 2027.
 - `docs/REGISTRO_AVANCE_PILOTO_2026-12-19.md` — recuperación del paquete integrado, verificación reproducida y bloqueos de compilación.
-- `docs/REGISTRO_REANUDACION_TECNICA_2026-12-19.md` — nueva comprobación de integridad, pruebas Node/SQLite y bloqueos de build.
+- `docs/REGISTRO_REANUDACION_TECNICA_2026-12-19.md` — nueva comprobación de integridad, pruebas Node/SQLite y bloqueos de build.\n- `docs/REGISTRO_AUDITORIA_CI_2026-12-19.md` — hallazgos de la auditoría reanudada, configuración de CI y bloqueos concretos de compilación.\n- `.github/workflows/sospy-ci.yml` — automatización de pruebas y build del panel; validación Flutter y APK ciudadano condicionada a Firebase de staging.
 
 La Fase 6 especifica el registro mediante cédula, OCR con confirmación del ciudadano, prueba de vida, consentimiento personalizado por voz, sesión persistente revocable, credencial digital con QR temporal y capacidades de IA operativa sujetas a fuentes oficiales, permisos y revisión humana. Es una especificación; no se presenta como funcionalidad ya implementada.
 
