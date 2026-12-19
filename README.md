@@ -27,12 +27,15 @@ La identidad visible debe mantenerse uniforme en títulos, encabezados, pantalla
 - `docs/FASE5C_ADDENDUM_BACKEND_FINALIZACION_POLICIAL.md`
 - `docs/FASE5D_AVANCE_COMPONENTE_EVIDENCIA_PERFIL.md`
 - `docs/FASE5E_AVANCE_COMPONENTE_INTEGRACIONES_IA_SERVICIOS.md`
+- `docs/FASE6_IDENTIDAD_SEGURA_CREDENCIAL_QR_IA_APOYO_OPERATIVO.md`
+
+La Fase 6 especifica el registro mediante cédula, OCR con confirmación del ciudadano, prueba de vida, consentimiento personalizado por voz, sesión persistente revocable, credencial digital con QR temporal y capacidades de IA operativa sujetas a fuentes oficiales, permisos y revisión humana. Es una especificación; no se presenta como funcionalidad ya implementada.
 
 **Estado del repositorio:** actualmente contiene documentación, no los códigos completos del dashboard ni de las aplicaciones Flutter. Los paquetes de trabajo se están preparando y revisando antes de incorporar el código fuente completo. No se publicarán secretos, credenciales Firebase, archivos `.env`, keystores ni datos personales.
 
 ## Estado de validación
 
-La copia de trabajo integrada pasó **21 pruebas Node y 10 pruebas SQLite** en la última ejecución local. Los builds TypeScript y Flutter no se ejecutaron en este entorno: faltan dependencias npm y Flutter/Dart SDK. Tampoco se han completado pruebas end-to-end con Firebase institucional, dispositivos físicos, la central oficial 911 ni CCTV.
+La copia de trabajo integrada pasó **21 pruebas Node y 10 pruebas SQLite** en la última ejecución local. Los builds TypeScript y Flutter no se ejecutaron en ese entorno: faltaban dependencias npm y Flutter/Dart SDK. Tampoco se han completado pruebas end-to-end con Firebase institucional, dispositivos físicos, la central oficial 911 ni CCTV.
 
 **No considerar este repositorio ni los paquetes de trabajo como sistema certificado o listo para atender emergencias reales.**
 
