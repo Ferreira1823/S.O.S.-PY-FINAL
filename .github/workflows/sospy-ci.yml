@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   dashboard:
-    name: Dashboard — tests y build
+    name: Dashboard — detección de fuente (build condicionado)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +61,7 @@ jobs:
         run: npm run build
 
   flutter:
-    name: Flutter — análisis y pruebas
+    name: Flutter — detección de fuentes (análisis condicionado)
     runs-on: ubuntu-latest
     env:
       SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 }}
