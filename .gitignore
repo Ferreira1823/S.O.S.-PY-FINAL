@@ -1,0 +1,35 @@
+# Secretos y configuración específica de cada ambiente
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+**/!.env.example
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase_options.dart
+**/key.properties
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.pfx
+**/*.pem
+**/*.key
+**/service-account*.json
+**/*serviceAccount*.json
+**/firebase-adminsdk-*.json
+
+# Dependencias y artefactos generados
+**/node_modules/
+**/.dart_tool/
+**/.flutter-plugins-dependencies
+**/build/
+**/coverage/
+**/.gradle/
+**/local.properties
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.db-journal
+*.log
+.DS_Store
