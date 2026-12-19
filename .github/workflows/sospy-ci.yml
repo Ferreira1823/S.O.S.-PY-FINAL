@@ -49,6 +49,9 @@ jobs:
   flutter:
     name: Flutter — análisis y pruebas
     runs-on: ubuntu-latest
+    env:
+      SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 }}
+      SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64: ${{ secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -57,17 +60,8 @@ jobs:
           cache: true
       - name: Versión Flutter y Dart
         run: flutter --version
-      - name: App ciudadana — dependencias
-        working-directory: mobile/panic_button_flutter-master
-        run: flutter pub get
-      - name: App ciudadana — análisis estático
-        working-directory: mobile/panic_button_flutter-master
-        run: flutter analyze
-      - name: App ciudadana — pruebas
-        working-directory: mobile/panic_button_flutter-master
-        run: flutter test
-      - name: Configuración Firebase ciudadana para build de prueba
-        if: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
+      - name: Inyectar Firebase de pruebas para app ciudadana
+        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 }}
           FIREBASE_OPTIONS_DART_BASE64: ${{ secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 }}
@@ -78,17 +72,32 @@ jobs:
           printf '%s' "$FIREBASE_OPTIONS_DART_BASE64" | base64 --decode > lib/firebase_options.dart
           test -s android/app/google-services.json
           test -s lib/firebase_options.dart
+      - name: App ciudadana — dependencias
+        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
+        working-directory: mobile/panic_button_flutter-master
+        run: flutter pub get
+      - name: App ciudadana — análisis estático
+        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
+        working-directory: mobile/panic_button_flutter-master
+        run: flutter analyze
+      - name: App ciudadana — pruebas
+        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
+        working-directory: mobile/panic_button_flutter-master
+        run: flutter test
       - name: Build APK debug de app ciudadana
-        if: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
+        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
         working-directory: mobile/panic_button_flutter-master
         run: flutter build apk --debug
       - name: Publicar APK debug como artefacto
-        if: ${{ secrets.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && secrets.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
+        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 != '' && env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: sospy-citizen-debug-apk
           path: mobile/panic_button_flutter-master/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+      - name: App ciudadana — build omitido por falta de configuración Firebase de pruebas
+        if: ${{ env.SOSPY_CITIZEN_GOOGLE_SERVICES_JSON_BASE64 == '' || env.SOSPY_CITIZEN_FIREBASE_OPTIONS_DART_BASE64 == '' }}
+        run: echo "Pendiente configurar los dos secretos Firebase de staging; no se compila con credenciales de otro ambiente."
       - name: App policial — dependencias
         working-directory: mobile/police_response_app
         run: flutter pub get
@@ -98,4 +107,3 @@ jobs:
       - name: App policial — pruebas
         working-directory: mobile/police_response_app
         run: flutter test
-
