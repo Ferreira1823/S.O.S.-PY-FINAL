@@ -1,17 +1,28 @@
-# S.O.S.PY FINAL
+# S.O.S PY FINAL — JORGE FERREIRA
 
-Repositorio maestro del proyecto S.O.S.PY FINAL.
+Repositorio maestro del proyecto **S.O.S PY FINAL**, iniciativa y titularidad del proyecto de Jorge Ferreira.
 
-## Componentes de la base integrada
+## Identidad de marca
 
-- `dashboard/emergency-dashboard-master/`: panel de monitoreo y backend.
-- `mobile/panic_button_flutter-master/`: aplicación ciudadana Flutter.
+- Nombre visible oficial: **S.O.S PY FINAL — JORGE FERREIRA**.
+- Dashboard: **S.O.S PY FINAL — Panel de Control**.
+- Aplicación ciudadana Flutter: **S.O.S PY FINAL**.
+- Aplicación policial Flutter: **S.O.S PY FINAL — Policía**.
+
+La identidad visible debe mantenerse uniforme en títulos, encabezados, pantallas de inicio, documentación y metadatos de presentación. Los identificadores técnicos (package IDs Android, nombres de módulos, rutas, clases, APIs y claves de configuración) se conservan hasta verificar dependencias para evitar romper builds o integraciones.
+
+## Estructura prevista de la base integrada
+
+- `dashboard/`: panel de monitoreo y backend.
+- `mobile/panic_button_flutter/`: aplicación ciudadana Flutter.
 - `mobile/police_response_app/`: aplicación móvil policial Flutter.
 - `docs/`: arquitectura, seguridad, auditorías, contratos y estado de fases.
 
+**Estado del repositorio:** actualmente contiene este README y documentos de las fases 3 y 4A. Los códigos completos del dashboard y las aplicaciones Flutter aún no están publicados en este repositorio; su incorporación se hará después de revisar configuración Firebase y secretos.
+
 ## Estado de validación
 
-Esta base contiene trabajo de integración y pruebas automatizadas del backend. No debe considerarse un sistema listo para emergencias reales: aún requiere builds Flutter/Android, pruebas end-to-end con servicios institucionales, dispositivos físicos, Firebase configurado y validación de seguridad operacional.
+La base de trabajo ha superado pruebas automatizadas Node y SQLite descritas en `docs/FASE4A_VERIFICACION_BASE_INTEGRADA_2026-12-19.md`. No debe considerarse un sistema listo para emergencias reales: aún requiere builds Flutter/Android y dashboard, pruebas end-to-end con servicios institucionales, dispositivos físicos y validación de seguridad operacional.
 
 ## Seguridad
 
