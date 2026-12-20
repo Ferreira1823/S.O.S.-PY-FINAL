@@ -2,6 +2,22 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+abstract interface class PoliceOutboxStorage {
+  Future<String?> read(String key);
+  Future<void> write(String key, String value);
+  Future<void> delete(String key);
+}
+
+class _SecurePoliceOutboxStorage implements PoliceOutboxStorage {
+  static const _storage = FlutterSecureStorage();
+  @override
+  Future<String?> read(String key) => _storage.read(key: key);
+  @override
+  Future<void> write(String key, String value) => _storage.write(key: key, value: value);
+  @override
+  Future<void> delete(String key) => _storage.delete(key: key);
+}
+
 class PoliceOutboxResult {
   final List<String> sentIds;
   final List<String> discardedIds;
@@ -21,19 +37,17 @@ class PoliceOutbox {
   // La cola v1 global se deja intacta y no se reatribuye a ninguna identidad.
   final String ownerId;
   final String _storageKey;
-  static const _secureStorage = FlutterSecureStorage();
+  final PoliceOutboxStorage _storage;
   // Serializa read-modify-write para no perder acciones concurrentes.
   Future<void> _mutation = Future<void>.value();
 
-  Future<T> _serialize<T>(Future<T> Function() action) {
-    final operation = _mutation.then((_) => action());
-    _mutation = operation.then<void>((_) {}, onError: (Object _) {});
-    return operation;
-  }
-
-  PoliceOutbox({required String serverUrl, required String accountId})
-      : ownerId = accountId.trim(),
-        _storageKey = storageKeyFor(serverUrl: serverUrl, accountId: accountId);
+  PoliceOutbox({
+    required String serverUrl,
+    required String accountId,
+    PoliceOutboxStorage? storage,
+  })  : ownerId = accountId.trim(),
+        _storageKey = storageKeyFor(serverUrl: serverUrl, accountId: accountId),
+        _storage = storage ?? _SecurePoliceOutboxStorage();
 
   static String storageKeyFor({
     required String serverUrl,
@@ -51,8 +65,14 @@ class PoliceOutbox {
     return 'sospy_police_outbox_v2_$scope';
   }
 
+  Future<T> _serialize<T>(Future<T> Function() action) {
+    final operation = _mutation.then((_) => action());
+    _mutation = operation.then<void>((_) {}, onError: (Object _) {});
+    return operation;
+  }
+
   Future<List<Map<String, dynamic>>> _read() async {
-    final raw = await _secureStorage.read(key: _storageKey);
+    final raw = await _storage.read(_storageKey);
     if (raw == null || raw.isEmpty) return [];
     try {
       final decoded = jsonDecode(raw);
@@ -63,10 +83,10 @@ class PoliceOutbox {
 
   Future<void> _write(List<Map<String, dynamic>> items) async {
     if (items.isEmpty) {
-      await _secureStorage.delete(key: _storageKey);
+      await _storage.delete(_storageKey);
       return;
     }
-    await _secureStorage.write(key: _storageKey, value: jsonEncode(items));
+    await _storage.write(_storageKey, jsonEncode(items));
   }
 
   String _newId() => 'pol_${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(1 << 32)}';
