@@ -35,11 +35,11 @@ La identidad visible debe mantenerse uniforme en títulos, encabezados, pantalla
 
 La Fase 6 especifica el registro mediante cédula, OCR con confirmación del ciudadano, prueba de vida, consentimiento personalizado por voz, sesión persistente revocable, credencial digital con QR temporal y capacidades de IA operativa sujetas a fuentes oficiales, permisos y revisión humana. Es una especificación; no se presenta como funcionalidad ya implementada.
 
-**Estado del repositorio:** actualmente contiene documentación, no los códigos completos del dashboard ni de las aplicaciones Flutter. Los paquetes de trabajo se están preparando y revisando antes de incorporar el código fuente completo. No se publicarán secretos, credenciales Firebase, archivos `.env`, keystores ni datos personales.
+**Estado del repositorio en esta rama de auditoría:** contiene documentación y una importación parcial de código: 25 archivos en `dashboard/` y 19 en `mobile/` en la rama de integración de origen. No representa todavía el árbol completo del ZIP maestro (481 archivos extraídos). La rama `integration/unification-audit-2026-12-20` registra la auditoría y el proceso de unificación; no se ha sobrescrito `main` ni la rama de integración original. No se publicarán secretos, credenciales Firebase, archivos `.env`, keystores ni datos personales.
 
 ## Estado de validación
 
-La copia de trabajo integrada pasó **21 pruebas Node y 10 pruebas SQLite** en la última ejecución local. Los builds TypeScript y Flutter no se ejecutaron en ese entorno: faltaban dependencias npm y Flutter/Dart SDK. Tampoco se han completado pruebas end-to-end con Firebase institucional, dispositivos físicos, la central oficial 911 ni CCTV.
+La copia de trabajo recuperada pasó **19 archivos de pruebas Node y 10 scripts SQLite** en la última ejecución reproducida el 20/12/2026. Los builds TypeScript y Flutter no se ejecutaron en ese entorno: faltaban dependencias npm y Flutter/Dart SDK. Tampoco se han completado pruebas end-to-end con Firebase institucional, dispositivos físicos, la central oficial 911 ni CCTV.
 
 **No considerar este repositorio ni los paquetes de trabajo como sistema certificado o listo para atender emergencias reales.**
 
