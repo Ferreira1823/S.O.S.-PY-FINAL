@@ -310,34 +310,29 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _flushOutbox() async {
-    if (_flushing) return;
+  Future<PoliceOutboxResult?> _flushOutbox() async {
+    if (_flushing) return null;
     _flushing = true;
     try {
       final result = await _outbox.flush(_sendOutboxItem);
-      if (!mounted) return;
-      if (result.discarded > 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Una acción pendiente fue rechazada. Verifique el estado con el centro de monitoreo.')),
-        );
-      }
-      setState(() {});
+      if (mounted && (result.sent > 0 || result.discarded > 0)) setState(() {});
+      return result;
     } finally {
       _flushing = false;
     }
   }
 
   Future<void> _action(String path, {String method = 'POST', Map<String, dynamic>? body}) async {
-    await _outbox.enqueueAction(method, path, body ?? {});
-    await _flushOutbox();
+    final eventId = await _outbox.enqueueAction(method, path, body ?? {});
+    final result = await _flushOutbox();
     await _load(silent: true);
     if (!mounted) return;
-    final pending = await _outbox.pendingCount();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(pending > 0
-        ? 'Acción guardada; pendiente de sincronización ($pending).'
-        : 'Acción confirmada por el servidor.')),
-    );
+    final message = result?.sentIds.contains(eventId) == true
+        ? 'Acción confirmada por el servidor.'
+        : result?.discardedIds.contains(eventId) == true
+            ? 'El servidor rechazó la acción. Verifique el estado con el centro de monitoreo.'
+            : 'Acción guardada; pendiente de sincronización.';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _sendLocation() async {
