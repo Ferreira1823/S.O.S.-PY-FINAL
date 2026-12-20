@@ -94,3 +94,27 @@ jobs:
         run: |
           flutter pub get
           flutter build apk --debug
+
+  police-ios-no-codesign-build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate guarded Android/iOS scaffolds
+        if: hashFiles('mobile/police_response_app/pubspec.yaml') != ''
+        run: bash scripts/bootstrap-police-platforms.sh
+
+      - name: Build police iOS without signing
+        if: hashFiles('mobile/police_response_app/pubspec.yaml') != ''
+        working-directory: mobile/police_response_app
+        run: |
+          flutter pub get
+          flutter build ios --no-codesign
