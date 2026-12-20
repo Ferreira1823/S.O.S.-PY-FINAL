@@ -35,3 +35,25 @@ Se revisó el bloque `dashboard/emergency-dashboard-master` del archivo `DOC-202
 **APTO PARA CONTINUAR AUDITORÍA; NO APTO AÚN PARA DECLARAR INTEGRACIÓN O PRODUCCIÓN.**
 
 El bloque del ZIP contiene controles y pruebas valiosos y sus pruebas unitarias disponibles pasan. Se mantiene fuera de la rama hasta resolver la importación selectiva, completar la revisión de configuración/dependencias y ejecutar pruebas integradas. No se altera `main` ni se fusiona la PR.
+
+
+## Hallazgo crítico adicional — aislamiento de identidad en la app ciudadana
+
+La revisión cruzada de `mobile/panic_button_flutter-master/lib/services/storage_service.dart`, `auth_service.dart`, `connectivity_service.dart`, `background_service.dart` y el manejador móvil del backend detectó un riesgo de atribución entre cuentas:
+
+- La cola SOS ciudadana usa una única clave global de SharedPreferences (`pending_critical_messages`), sin ámbito por UID Firebase ni servidor.
+- `AuthService.logout()` llama a `clearUserData()`, pero esa rutina no elimina ni pone en cuarentena la cola pendiente.
+- Al reconectar, `ConnectivityService` vacía esa cola usando el socket autenticado actual. En el backend, `handleMobileMessage` asigna `ownerUid` a partir del UID del token de la conexión, no de una identidad histórica del evento.
+- Por tanto, un SOS pendiente de la cuenta A podría ser transmitido después de iniciar sesión con la cuenta B y quedar atribuido a B. Esto puede generar una falsa atribución de una emergencia y exponer metadatos de otra cuenta.
+- Los registros de evidencias locales también incluyen `userUid`, pero el listado local no filtra por UID y `clearUserData()` no los elimina; se requiere aislamiento visual y operativo por propietario, sin borrar evidencia pendiente de forma automática.
+
+### Corrección obligatoria antes de integrar/publicar
+
+1. Segregar el outbox ciudadano por combinación de UID Firebase y servidor, y comprobar el UID actual antes de cada envío.
+2. Mantener la clave heredada global v1 en cuarentena: no reasignar sus eventos automáticamente a la primera cuenta que inicie sesión.
+3. Al cerrar sesión, detener/desconectar el transporte y evitar todo flush; conservar los eventos sin atribuir hasta recuperar su propietario legítimo.
+4. Segregar el estado de emergencia activa y las evidencias locales por UID; filtrar los registros mostrados y las acciones de carga por el propietario.
+5. Agregar pruebas de cambio de cuenta offline/online: A encola SOS sin red, cierra sesión, B inicia sesión y no debe enviar ni ver la cola de A; A puede recuperar únicamente su propia cola.
+6. Verificar que el backend siempre derive el propietario de la sesión autenticada y rechace cualquier intento de usar un UID suministrado por el cliente como autoridad.
+
+**Severidad: BLOQUEANTE para integrar el flujo móvil ciudadano multiusuario.** La validación 19/19 Node y 10/10 SQLite corresponde al ZIP y no cubre este escenario de cambio de cuenta; las pruebas de orden SOS/ubicación existentes tampoco prueban aislamiento de identidad.
