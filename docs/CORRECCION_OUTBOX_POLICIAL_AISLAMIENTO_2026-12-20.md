@@ -20,8 +20,9 @@ La cola policial estaba almacenada bajo una única clave global (`sospy_police_o
 ## Estado de validación
 
 - Cambios publicados en la rama de auditoría y solicitud PR #1.
-- Las ejecuciones CI #124 y #126 terminaron con los cuatro jobs en failure, pero GitHub reportó `runner_id=0`, `runner_name` vacío y `steps=[]` en todos; terminaron en 2–7 segundos sin iniciar ningún paso. No hay evidencia de que el código haya sido ejecutado por esos jobs.
+- Las ejecuciones CI #124, #126 y #130 terminaron con los cuatro jobs en failure, pero GitHub reportó `runner_id=0`, `runner_name` vacío y `steps=[]` en todos; terminaron en 2–7 segundos sin iniciar ningún paso. No hay evidencia de que el código haya sido ejecutado por esos jobs.
 - Se disparó una nueva ejecución al actualizar las pruebas. Hasta disponer de un runner real, CI permanece BLOQUEADO por infraestructura y no se marcan las pruebas Flutter como PASS.
+- Se volvió a ejecutar `scripts/verify-sospy.sh` sobre el ZIP base: sintaxis backend PASS, 19 pruebas Node PASS y 10 pruebas SQLite PASS. TypeScript/React y Flutter/Dart quedaron SKIP por dependencias/SDK ausentes.
 - Flutter SDK no está disponible en el entorno local actual; no se afirma que `flutter analyze`, `flutter test` ni builds Android/iOS hayan pasado.
 
 ## Decisión de seguridad
