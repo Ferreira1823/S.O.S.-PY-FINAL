@@ -16,7 +16,6 @@ permissions:
 
 jobs:
   backend-and-database:
-    if: hashFiles('scripts/verify-sospy.sh') != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -34,6 +33,7 @@ jobs:
           python-version: "3.12"
 
       - name: Run backend and SQLite verification
+        if: hashFiles('scripts/verify-sospy.sh') != ''
         run: bash scripts/verify-sospy.sh
 
   flutter-static-validation:
