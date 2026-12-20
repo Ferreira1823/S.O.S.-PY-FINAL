@@ -49,3 +49,4 @@ No incorporar secretos, claves privadas, archivos `.env`, keystores ni credencia
 
 ## Registro de avances
 - [Registro de avance y resultados CI — 20/12/2026](docs/REGISTRO_AVANCE_2026-12-20.md)
+- [Recuperación de fuentes y validación local — 20/12/2026](docs/RECUPERACION_FUENTES_Y_VALIDACION_LOCAL_2026-12-20.md)
