@@ -23,13 +23,19 @@ Comparación por ruta entre el ZIP recuperado (481 archivos) y el árbol de inte
 
 | Categoría | Cantidad | Interpretación |
 |---|---:|---|
-| Rutas presentes en ambos | 50 | Debe verificarse igualdad de contenido; coincidir en ruta no significa coincidir en contenido. |
+| Rutas presentes en ambos | 50 | 23 idénticas por Git blob SHA-1; 27 con contenido diferente. |
 | Solo en el ZIP | 431 | Fuentes, recursos, documentación y archivos móviles/dashboard todavía no presentes en la rama de integración. |
 | Solo en GitHub | 41 | Documentos de auditoría, workflows y pruebas/gates añadidos durante la integración remota; deben conservarse. |
 
-Esta comparación es un inventario de rutas, no un diff binario/semántico de los 50 pares comunes. No se debe copiar encima de ellos sin comparación de contenido y revisión.
+La comparación criptográfica exacta de los 50 pares comunes ya se ejecutó: 23 coinciden byte a byte (Git blob SHA-1) y 27 no. Los 27 distintos requieren diff semántico por archivo; no se debe copiar encima de ellos sin revisión.
 
-## 3. Componentes identificados en el ZIP
+## 3. Resultado inicial de comparación de contenido
+
+Los 27 archivos distintos incluyen README/.gitignore, configuración del dashboard, autenticación móvil, servicios de emergencia/ubicación/notificaciones, almacenamiento ciudadano, biometría y app policial/outbox. La diferencia de hash demuestra que los contenidos no son iguales, pero no determina por sí sola cuál es más reciente o correcto.
+
+Hallazgo de seguridad relevante: la versión de `storage_service.dart` de GitHub contiene métodos que guardan CI y contraseña biométrica en `SharedPreferences`; el ZIP base elimina esas claves heredadas al inicializar y no vuelve a persistirlas, además de serializar operaciones de la cola crítica. Se debe conservar esta corrección del ZIP y revisar su migración/UX con pruebas. El outbox policial del ZIP y el de GitHub son variantes diferentes; ambas fuentes visibles siguen usando clave v1 y limpieza de cola al cerrar sesión, mientras el informe 11.2 describe un esquema cifrado v2 segregado por identidad/servidor. Ese punto no puede darse por integrado hasta comparar la fuente 11.2.
+
+## 4. Componentes identificados en el ZIP
 
 - Dashboard y backend: `dashboard/emergency-dashboard-master/`.
 - App ciudadana Flutter: `mobile/panic_button_flutter-master/`, con fuentes y scaffolds nativos Android/iOS.
@@ -37,7 +43,7 @@ Esta comparación es un inventario de rutas, no un diff binario/semántico de lo
 - Documentación de fases y pasos: Fases 1–6, pasos de Fase 6 hasta 37, con hueco de numeración 29 que debe cotejarse con historial.
 - Scripts de verificación y preparación.
 
-## 4. Material GitHub exclusivo que debe conservarse
+## 5. Material GitHub exclusivo que debe conservarse
 
 La rama de integración contiene 41 rutas no presentes en el ZIP, entre ellas:
 - Workflows CI `.github/workflows/sospy-ci.yml` y `.github/workflows/verify.yml`.
@@ -48,11 +54,11 @@ La rama de integración contiene 41 rutas no presentes en el ZIP, entre ellas:
 
 Estos archivos no deben perderse al completar la importación del ZIP.
 
-## 5. Historial de trabajo recuperado
+## 6. Historial de trabajo recuperado
 
 La comparación GitHub confirma una línea de trabajo incremental: CI multiplataforma, exclusión de secretos, importación progresiva de backend y servicios ciudadanos, cola offline policial, pruebas de resultados por evento, auditorías de seguridad y gates de piloto. La integración original conserva su historial de commits; no se debe reemplazar por un ZIP aplanado.
 
-## 6. Informe privado 11.2
+## 7. Informe privado 11.2
 
 El informe de Richard `SOSPY_Informe_Unificacion_2026-12-20.md` declara que se unificaron cambios de una versión privada 11.2 con el ZIP de regresión, usando un antecesor común del 17/12 y preservando archivos anteriores. Identifica la huella SHA-256 de esa versión como:
 
@@ -60,7 +66,7 @@ El informe de Richard `SOSPY_Informe_Unificacion_2026-12-20.md` declara que se u
 
 El informe reporta resultados adicionales de Node, SQLite/restauración, React/Jest, E2E y Flutter. Son resultados comunicados por el informe de Richard; no se reprodujeron en esta sesión. El archivo fuente 11.2 y el directorio `controles_fase11` no están presentes en el ZIP recuperado ni en el árbol de GitHub examinado. Por tanto, la revisión de 11.2 queda identificada pero no verificada contra sus archivos originales; no se deben inventar ni reconstruir sus cambios.
 
-## 7. Integridad, seguridad y límites
+## 8. Integridad, seguridad y límites
 
 - El ZIP pasó `unzip -t` y contiene 574 entradas/481 archivos.
 - La ejecución local del script incluido aprobó sintaxis Node, 19 archivos de pruebas Node y 10 scripts SQLite.
@@ -68,14 +74,14 @@ El informe reporta resultados adicionales de Node, SQLite/restauración, React/J
 - La auditoría previa detectó un `firebase.json` con IDs de proyecto que requiere confirmar titularidad antes de publicarlo. Se excluyen secretos, archivos de entorno, configuraciones Firebase privadas, bases de datos locales, datos personales, certificados y claves de firma.
 - No se declara producción, despliegue, conexión real con 911/CCTV ni uso en emergencias reales.
 
-## 8. Estado de cambios remotos
+## 9. Estado de cambios remotos
 
 - `main`: sin modificaciones por este trabajo.
 - `integration/source-import-2026-12-19`: sin modificaciones por este trabajo.
 - Rama de auditoría: incorpora el informe de continuidad y corrección del README.
 - PR #1 abierta en borrador hacia la rama de integración original; no fusionada.
 
-## 9. Secuencia de unificación
+## 10. Secuencia de unificación
 
 1. Obtener y verificar el paquete privado 11.2 identificado por la huella anterior cuando esté disponible en el material de trabajo; hasta entonces, conservarlo como fuente pendiente.
 2. Comparar contenido de los 50 pares de rutas comunes.
