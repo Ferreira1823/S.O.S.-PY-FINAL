@@ -37,6 +37,11 @@ La Fase 6 especifica el registro mediante cédula, OCR con confirmación del ciu
 
 **Estado del repositorio en esta rama de auditoría:** contiene documentación y una importación parcial de código: 25 archivos en `dashboard/` y 19 en `mobile/` en la rama de integración de origen. No representa todavía el árbol completo del ZIP maestro (481 archivos extraídos). La rama `integration/unification-audit-2026-12-20` registra la auditoría y el proceso de unificación; no se ha sobrescrito `main` ni la rama de integración original. No se publicarán secretos, credenciales Firebase, archivos `.env`, keystores ni datos personales.
 
+## Continuidad y Plan Maestro
+
+- `docs/INVENTARIO_RECUPERACION_GITHUB_2026-12-20.md` — inventario de las ramas, historial y diferencias de fuentes.
+- `docs/PLAN_MAESTRO_UNIFICACION_Y_PILOTO_2027-01-15_v0.1.md` — borrador del Plan Maestro con siete bloques y puertas GO/NO-GO para el piloto controlado del 15/01/2027.
+
 ## Estado de validación
 
 La copia de trabajo recuperada pasó **19 archivos de pruebas Node y 10 scripts SQLite** en la última ejecución reproducida el 20/12/2026. Los builds TypeScript y Flutter no se ejecutaron en ese entorno: faltaban dependencias npm y Flutter/Dart SDK. Tampoco se han completado pruebas end-to-end con Firebase institucional, dispositivos físicos, la central oficial 911 ni CCTV.
