@@ -40,16 +40,16 @@ gradle_groovy=app/'android/app/build.gradle'
 if gradle_kts.exists():
     g=gradle_kts.read_text()
     if 'isCoreLibraryDesugaringEnabled = true' not in g:
-        g=g.replace('compileOptions {', 'compileOptions {\\n        isCoreLibraryDesugaringEnabled = true', 1)
+        g=g.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
     if 'coreLibraryDesugaring(' not in g:
-        g += '\\ndependencies {\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\\n}\\n'
+        g += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
     gradle_kts.write_text(g)
 elif gradle_groovy.exists():
     g=gradle_groovy.read_text()
     if 'coreLibraryDesugaringEnabled true' not in g:
-        g=g.replace('compileOptions {', 'compileOptions {\\n        coreLibraryDesugaringEnabled true', 1)
+        g=g.replace('compileOptions {', 'compileOptions {\n        coreLibraryDesugaringEnabled true', 1)
     if 'coreLibraryDesugaring ' not in g:
-        g += '\\ndependencies {\\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\\n}\\n'
+        g += '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\n}\n'
     gradle_groovy.write_text(g)
 else:
     raise SystemExit('No se encontró android/app/build.gradle(.kts); se cancela sin continuar.')
