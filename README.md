@@ -41,6 +41,7 @@ La Fase 6 especifica el registro mediante cédula, OCR con confirmación del ciu
 
 - `docs/INVENTARIO_RECUPERACION_GITHUB_2026-12-20.md` — inventario de las ramas, historial y diferencias de fuentes.
 - `docs/PLAN_MAESTRO_UNIFICACION_Y_PILOTO_2027-01-15_v0.1.md` — borrador del Plan Maestro con siete bloques y puertas GO/NO-GO para el piloto controlado del 15/01/2027.
+- `docs/MATRIZ_TRAZABILIDAD_PLAN_MAESTRO_v0.1.md` — requisitos vinculados con fuentes, pruebas y estado de validación.
 
 ## Estado de validación
 
