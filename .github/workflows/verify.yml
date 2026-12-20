@@ -64,3 +64,33 @@ jobs:
           flutter pub get
           flutter analyze --no-fatal-infos
           flutter test
+
+  police-android-debug-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate guarded Android/iOS scaffolds
+        if: hashFiles('mobile/police_response_app/pubspec.yaml') != ''
+        run: bash scripts/bootstrap-police-platforms.sh
+
+      - name: Build police Android debug APK
+        if: hashFiles('mobile/police_response_app/pubspec.yaml') != ''
+        working-directory: mobile/police_response_app
+        run: |
+          flutter pub get
+          flutter build apk --debug
