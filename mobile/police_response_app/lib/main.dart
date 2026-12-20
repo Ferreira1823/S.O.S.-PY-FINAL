@@ -558,9 +558,15 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
                     Text('Emergencia: ${item['emergency_status'] ?? 'No disponible'}'),
                     if (item['latitude'] is num && item['longitude'] is num) ...[
                       const SizedBox(height: 8),
-                      Text('GPS: ${item['latitude']}, ${item['longitude']}'),
-                      Text('Precisión: ${item['accuracy'] ?? 'No disponible'} m'),
+                      if (item['address'] is Map) ...[
+                        if ((item['address']['reference'] ?? '').toString().isNotEmpty)
+                          Text(item['address']['reference'].toString()),
+                        Text('${item['address']['neighborhood'] ?? ''} · ${item['address']['city'] ?? ''}'),
+                      ],
+                      Text('GPS: ${(item['latitude'] as num).toStringAsFixed(6)}, ${(item['longitude'] as num).toStringAsFixed(6)}'),
+                      Text('Precisión: ${item['accuracy'] is num ? (item['accuracy'] as num).round() : 'No disponible'} m'),
                       Text('Calidad: ${item['location_quality'] ?? 'desconocida'}'),
+                      Text('Ubicación registrada: ${item['location_captured_at'] ?? 'Sin fecha'}'),
                       OutlinedButton.icon(
                         onPressed: () => _openNavigation(item),
                         icon: const Icon(Icons.navigation),
