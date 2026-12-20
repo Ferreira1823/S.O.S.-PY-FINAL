@@ -44,3 +44,25 @@ Estos resultados pertenecen al ZIP base, no certifican los cambios Flutter recie
 CI de GitHub Actions: **BLOQUEADO POR ASIGNACIÓN DE RUNNERS**.  
 Código backend/SQLite del ZIP base: **verificado localmente**.  
 Flutter/Android/iOS de la rama: **pendiente de runner y toolchain**.
+
+## Actualización de seguimiento — ejecución #153
+
+**Fecha de observación:** 20/12/2026.
+
+Se consultó la ejecución #153 del workflow **S.O.S.PY verification** (run ID `50693967545`) asociada al último commit conciliado. Los cuatro jobs terminaron en `failure`:
+
+- `police-ios-no-codesign-build`
+- `flutter-static-validation`
+- `backend-and-database`
+- `police-android-debug-build`
+
+La API de jobs devolvió `steps=null` y `logs_url=null` para los cuatro. Por tanto, esta ejecución tampoco aporta evidencia de que checkout, instalación, análisis o compilación hayan comenzado. Se mantiene el diagnóstico como **bloqueo previo a los pasos del workflow / asignación de runner no confirmada**, no como fallo de código ni como CI aprobado.
+
+### Evidencia consultada
+
+- Workflow run: https://github.com/Ferreira1823/S.O.S.-PY-FINAL/actions/runs/50693967545
+- Jobs: https://api.github.com/repos/Ferreira1823/S.O.S.-PY-FINAL/actions/runs/50693967545/jobs
+
+### Decisión
+
+No cambiar los scripts de build ni retirar jobs de plataforma por esta evidencia. Mantener pendientes las validaciones Flutter/Android/iOS y reexaminar los logs y pasos cuando GitHub asigne runners. La causa de la falta de asignación sigue sin estar determinada; revisar políticas de Actions, minutos y límite de gasto desde la configuración del propietario.
