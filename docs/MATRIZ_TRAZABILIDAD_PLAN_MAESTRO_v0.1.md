@@ -28,6 +28,13 @@ Esta matriz relaciona requisitos, fuentes y pruebas existentes. Es una primera t
 - Commit de servicio: `7b5f2c528bf994b3c893c3f267dfdce0df68426a`; commit de pruebas: `e50139ac8af50628ea733e42e809a5a1b412e7fb`.
 - CI iniciado para el commit de pruebas; los cuatro jobs terminaron en fallo antes de registrar runner o pasos y no hay logs disponibles. Se solicitó reintento. No se considera una validación técnica aprobada.
 
+## Corrección adicional del outbox policial
+
+- Se identificó que la cola policial v1 utilizaba una clave global y que el logout borraba pendientes. La nueva v2 separa almacenamiento por servidor y UID Firebase, valida la identidad antes de enviar y conserva pendientes al cerrar sesión.
+- Las pruebas unitarias cubren claves distintas por cuenta/servidor y ámbitos inválidos. Ejecución Flutter pendiente: el SDK no está disponible localmente y el nuevo CI todavía debe finalizar.
+- La clave heredada v1 queda intacta y sin reatribución automática; hace falta verificar la titularidad antes de migrar sus eventos.
+- Informe: `docs/CORRECCION_OUTBOX_POLICIAL_AISLAMIENTO_2026-12-20.md`.
+
 ## Brechas transversales
 
 1. Comparar semánticamente los 27 pares de rutas comunes con contenido distinto.
