@@ -22,6 +22,14 @@ class PoliceOutbox {
   final String ownerId;
   final String _storageKey;
   static const _secureStorage = FlutterSecureStorage();
+  // Serializa read-modify-write para no perder acciones concurrentes.
+  Future<void> _mutation = Future<void>.value();
+
+  Future<T> _serialize<T>(Future<T> Function() action) {
+    final operation = _mutation.then((_) => action());
+    _mutation = operation.then<void>((_) {}, onError: (Object _) {});
+    return operation;
+  }
 
   PoliceOutbox({required String serverUrl, required String accountId})
       : ownerId = accountId.trim(),
@@ -63,58 +71,79 @@ class PoliceOutbox {
 
   String _newId() => 'pol_${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(1 << 32)}';
 
-  Future<String> enqueueAction(String method, String path, Map<String, dynamic> body) async {
-    final items = await _read();
-    final id = _newId();
-    final payload = Map<String, dynamic>.from(body)..['clientEventId'] = id;
-    items.add({
-      'id': id, 'kind': 'action', 'method': method, 'path': path,
-      'body': payload, 'createdAt': DateTime.now().toUtc().toIso8601String(),
+  Future<String> enqueueAction(String method, String path, Map<String, dynamic> body) {
+    return _serialize(() async {
+      final items = await _read();
+      final id = _newId();
+      final payload = Map<String, dynamic>.from(body)..['clientEventId'] = id;
+      items.add({
+        'id': id, 'kind': 'action', 'method': method, 'path': path,
+        'body': payload, 'createdAt': DateTime.now().toUtc().toIso8601String(),
+      });
+      await _write(items);
+      return id;
     });
-    await _write(items);
-    return id;
   }
 
-  Future<void> enqueueLatestLocation(Map<String, dynamic> body) async {
-    final items = await _read();
-    items.removeWhere((item) => item['kind'] == 'location');
-    items.add({
-      'id': _newId(), 'kind': 'location', 'method': 'POST',
-      'path': '/api/police/mobile/location', 'body': body,
-      'createdAt': DateTime.now().toUtc().toIso8601String(),
+  Future<void> enqueueLatestLocation(Map<String, dynamic> body) {
+    return _serialize(() async {
+      final items = await _read();
+      items.removeWhere((item) => item['kind'] == 'location');
+      items.add({
+        'id': _newId(), 'kind': 'location', 'method': 'POST',
+        'path': '/api/police/mobile/location', 'body': body,
+        'createdAt': DateTime.now().toUtc().toIso8601String(),
+      });
+      await _write(items);
     });
-    await _write(items);
   }
 
   Future<int> pendingCount() async => (await _read()).length;
 
   // Solo elimina la cola de la identidad/servidor de esta instancia.
-  Future<void> clear() async => _write(<Map<String, dynamic>>[]);
+  Future<void> clear() {
+    return _serialize(() => _write(<Map<String, dynamic>>[]));
+  }
+
+  Future<Map<String, dynamic>?> _firstPending() {
+    return _serialize(() async {
+      final items = await _read();
+      return items.isEmpty ? null : Map<String, dynamic>.from(items.first);
+    });
+  }
+
+  Future<void> _removePending(String id) {
+    return _serialize(() async {
+      final items = await _read();
+      items.removeWhere((item) => item['id']?.toString() == id);
+      await _write(items);
+    });
+  }
 
   Future<PoliceOutboxResult> flush(Future<bool> Function(Map<String, dynamic>) send) async {
     final sentIds = <String>[];
     final discardedIds = <String>[];
-    var items = await _read();
-    while (items.isNotEmpty) {
-      final item = items.first;
+    while (true) {
+      final item = await _firstPending();
+      if (item == null) break;
       final id = item['id']?.toString() ?? '';
       try {
         final accepted = await send(item);
-        items.removeAt(0);
+        await _removePending(id);
         if (accepted) {
           sentIds.add(id);
         } else {
           discardedIds.add(id);
         }
-        await _write(items);
       } catch (_) {
         break; // Mantener FIFO si falla red/servidor.
       }
     }
+    final pending = await _read();
     return PoliceOutboxResult(
       sentIds: sentIds,
       discardedIds: discardedIds,
-      pendingIds: items.map((item) => item['id']?.toString() ?? '').toList(),
+      pendingIds: pending.map((item) => item['id']?.toString() ?? '').toList(),
     );
   }
 }
