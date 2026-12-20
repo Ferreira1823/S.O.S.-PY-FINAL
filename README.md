@@ -46,3 +46,6 @@ La copia de trabajo integrada pasó **21 pruebas Node y 10 pruebas SQLite** en l
 ## Seguridad
 
 No incorporar secretos, claves privadas, archivos `.env`, keystores ni credenciales de servicio. Los archivos `google-services.json` deben ser específicos para cada aplicación Android y ambiente institucional.
+
+## Registro de avances
+- [Registro de avance y resultados CI — 20/12/2026](docs/REGISTRO_AVANCE_2026-12-20.md)
