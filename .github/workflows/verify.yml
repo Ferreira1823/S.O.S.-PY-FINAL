@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   backend-and-database:
+    if: hashFiles('scripts/verify-sospy.sh') != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
