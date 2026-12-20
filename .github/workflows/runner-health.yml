@@ -1,0 +1,29 @@
+name: SOSPY runner health diagnostic
+
+on:
+  push:
+    branches:
+      - "integration/**"
+    paths:
+      - ".github/workflows/runner-health.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-runner-smoke:
+    name: Ubuntu hosted runner smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm hosted runner allocation
+        run: |
+          echo "runner.os=$RUNNER_OS"
+          echo "runner.arch=$RUNNER_ARCH"
+          echo "github.ref=$GITHUB_REF"
+          echo "github.sha=$GITHUB_SHA"
+          node --version
+          npm --version
+          python3 --version
+          echo "SOSPY_RUNNER_SMOKE_TEST=PASS"
