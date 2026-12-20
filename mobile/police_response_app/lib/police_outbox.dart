@@ -6,17 +6,7 @@ class PoliceOutboxResult {
   final int sent;
   final int discarded;
   final int pending;
-  final List<String> sentIds;
-  final List<String> discardedIds;
-  final List<String> pendingIds;
-  const PoliceOutboxResult({
-    required this.sent,
-    required this.discarded,
-    required this.pending,
-    required this.sentIds,
-    required this.discardedIds,
-    required this.pendingIds,
-  });
+  const PoliceOutboxResult(this.sent, this.discarded, this.pending);
 }
 
 class PoliceOutbox {
@@ -59,33 +49,17 @@ class PoliceOutbox {
   Future<PoliceOutboxResult> flush(Future<bool> Function(Map<String, dynamic>) send) async {
     var items = await _read();
     var sent = 0, discarded = 0;
-    final sentIds = <String>[];
-    final discardedIds = <String>[];
     while (items.isNotEmpty) {
       final item = items.first;
       try {
         final accepted = await send(item);
         items.removeAt(0);
-        final id = item['id']?.toString() ?? '';
-        if (accepted) {
-          sent++;
-          sentIds.add(id);
-        } else {
-          discarded++;
-          discardedIds.add(id);
-        }
+        if (accepted) { sent++; } else { discarded++; }
         await _write(items);
       } catch (_) {
         break; // Network/server failure: retain FIFO queue for retry.
       }
     }
-    return PoliceOutboxResult(
-      sent: sent,
-      discarded: discarded,
-      pending: items.length,
-      sentIds: List.unmodifiable(sentIds),
-      discardedIds: List.unmodifiable(discardedIds),
-      pendingIds: List.unmodifiable(items.map((item) => item['id']?.toString() ?? '')),
-    );
+    return PoliceOutboxResult(sent, discarded, items.length);
   }
 }
