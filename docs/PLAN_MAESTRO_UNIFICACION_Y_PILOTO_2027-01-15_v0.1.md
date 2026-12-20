@@ -73,7 +73,7 @@ La identidad de marca visible se mantiene como **S.O.S PY FINAL — JORGE FERREI
 El informe declara: 34 casos Node; 10 suites SQLite, 6 restauraciones y 7 controles estáticos; 2 pruebas Jest y build React con advertencias; cinco grupos E2E locales; 8 pruebas Flutter ciudadanas y 5 policiales; auditoría npm con 76 avisos, incluidos 15 altos. También informa scaffold iOS policial generado, pendiente de Xcode y validación real. Estos resultados se registran como evidencia reportada, no como reproducción independiente de esta sesión.
 
 ### Diferencia de fuentes pendiente
-El ZIP base y GitHub tienen 50 rutas comunes, 431 rutas solo en el ZIP y 41 rutas solo en GitHub. Coincidir en ruta no demuestra igualdad de contenido. El archivo fuente 11.2 identificado por SHA-256 `7fbf3e9c3938ac8e2cb90c035d2989f73a6bb82ffbd6656aa6b79ef26c6393db` aún no está disponible para comparación binaria; no se reconstruyen sus cambios a partir del informe.
+El ZIP base y GitHub tienen 50 rutas comunes, 431 rutas solo en el ZIP y 41 rutas solo en GitHub. La comparación de hashes Git confirma 23 pares idénticos y 27 pares con contenido distinto; estos 27 requieren diff semántico. Se detectó que el `storage_service.dart` de GitHub persiste CI/contraseña biométrica en preferencias, mientras el ZIP elimina esas claves heredadas y serializa la cola crítica; se conserva la variante saneada del ZIP como candidata y se valida con pruebas. El outbox policial de ambas fuentes visibles sigue en esquema v1, aunque el informe 11.2 describe v2 cifrado segregado por identidad/servidor. El archivo fuente 11.2 identificado por SHA-256 `7fbf3e9c3938ac8e2cb90c035d2989f73a6bb82ffbd6656aa6b79ef26c6393db` aún no está disponible para comparación binaria; no se reconstruyen sus cambios a partir del informe.
 
 ## 7. Calendario de preparación al 15/01/2027
 
@@ -107,7 +107,7 @@ Integración real 911, CCTV, bases policiales, antecedentes/órdenes, reconocimi
 
 ## 10. Próxima secuencia de ejecución
 
-1. Completar comparación de contenido de las 50 rutas comunes.
+1. Completar diff semántico de los 27 pares con contenido distinto; registrar 23 pares idénticos como verificados.
 2. Incorporar el paquete 11.2 en cuanto se disponga de su fuente binaria y verificar su hash.
 3. Clasificar los 431 archivos del ZIP y conservar los 41 archivos exclusivos de GitHub.
 4. Resolver diferencias por módulo, manteniendo regresiones y trazabilidad.
