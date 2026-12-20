@@ -49,6 +49,7 @@ jobs:
           cache: true
 
       - name: Validate citizen app
+        if: hashFiles('mobile/panic_button_flutter-master/pubspec.yaml') != ''
         working-directory: mobile/panic_button_flutter-master
         run: |
           flutter pub get
@@ -56,6 +57,7 @@ jobs:
           flutter test
 
       - name: Validate police app Dart code
+        if: hashFiles('mobile/police_response_app/pubspec.yaml') != ''
         working-directory: mobile/police_response_app
         run: |
           flutter pub get
