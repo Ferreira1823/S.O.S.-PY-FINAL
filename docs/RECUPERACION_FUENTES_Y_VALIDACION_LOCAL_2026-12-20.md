@@ -41,3 +41,7 @@ La rama `integration/source-import-2026-12-19` sigue separada de `main`. No se r
 6. Completar pruebas de integración ciudadana → 911 → unidad policial → seguimiento → evidencias antes de cualquier piloto.
 
 **Conclusión:** las fuentes originales y la base acumulada están recuperadas y la suite local Node/SQLite pasa. La integración remota completa y las validaciones móviles/web siguen pendientes.
+
+## Paquete saneado de trabajo
+
+Se generó una copia ZIP de trabajo con los 475 archivos restantes después de retirar los dos archivos de salida de diagnóstico. Integridad del ZIP verificada con `unzip -t`. SHA-256: `e83dbce924aa73dcacf246e87fd5698ea86685bb534ab2eb73e3970f3df6d6b7`. Esta copia está disponible como entregable de trabajo en la conversación; todavía no está incorporada como binario al repositorio.
