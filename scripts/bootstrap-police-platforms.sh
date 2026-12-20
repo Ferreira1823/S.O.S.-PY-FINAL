@@ -33,6 +33,27 @@ s=s.replace('<application\n','<application\n        android:allowBackup="false"\
 service='\n        <service android:name="id.flutter.flutter_background_service.BackgroundService" android:enabled="true" android:exported="false" android:foregroundServiceType="location" />\n'
 s=s.replace('</application>',service+'    </application>')
 manifest.write_text(s)
+
+# flutter_local_notifications needs Java 8+ core library desugaring.
+gradle_kts=app/'android/app/build.gradle.kts'
+gradle_groovy=app/'android/app/build.gradle'
+if gradle_kts.exists():
+    g=gradle_kts.read_text()
+    if 'isCoreLibraryDesugaringEnabled = true' not in g:
+        g=g.replace('compileOptions {', 'compileOptions {\\n        isCoreLibraryDesugaringEnabled = true', 1)
+    if 'coreLibraryDesugaring(' not in g:
+        g += '\\ndependencies {\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\\n}\\n'
+    gradle_kts.write_text(g)
+elif gradle_groovy.exists():
+    g=gradle_groovy.read_text()
+    if 'coreLibraryDesugaringEnabled true' not in g:
+        g=g.replace('compileOptions {', 'compileOptions {\\n        coreLibraryDesugaringEnabled true', 1)
+    if 'coreLibraryDesugaring ' not in g:
+        g += '\\ndependencies {\\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\\n}\\n'
+    gradle_groovy.write_text(g)
+else:
+    raise SystemExit('No se encontró android/app/build.gradle(.kts); se cancela sin continuar.')
+
 plist=app/'ios/Runner/Info.plist'
 s=plist.read_text()
 entries='\t<key>NSLocationWhenInUseUsageDescription</key>\n\t<string>La ubicación se comparte con el centro institucional durante el servicio policial autorizado.</string>\n\t<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>\n\t<string>La ubicación puede actualizarse durante el servicio cuando el agente active el seguimiento institucional y el sistema lo permita.</string>\n\t<key>UIBackgroundModes</key>\n\t<array>\n\t\t<string>location</string>\n\t\t<string>remote-notification</string>\n\t</array>\n'
