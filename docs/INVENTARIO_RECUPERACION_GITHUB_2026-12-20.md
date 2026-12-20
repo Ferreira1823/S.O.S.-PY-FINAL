@@ -13,9 +13,9 @@ Se verificó acceso de lectura/escritura al repositorio privado y se enumeraron 
 |---|---|---:|
 | `main` | `df9bd9912d69eb80ed2249e642ab1df9954dc020` | 18 |
 | `integration/source-import-2026-12-19` | `f8e0f79b4aabfd0739bac9617fec594d686399fc` | 91 |
-| `integration/unification-audit-2026-12-20` | `57a2381ad6069bfbf87978fc223724db44d56ff2` | 91 |
+| `integration/unification-audit-2026-12-20` | `4e2c8fb53f49e6f39d208ca7295de54bf95bf435` | 95 |
 
-La rama de integración está 92 commits por delante de `main`. Se preservaron `main` y la rama de integración original. La rama de auditoría se creó desde la integración original y contiene dos commits de documentación/rectificación.
+La rama de integración está 92 commits por delante de `main`. Se preservaron `main` y la rama de integración original. La rama de auditoría se creó desde la integración original y contiene 12 commits propios de documentación, inventario, trazabilidad y Plan Maestro; no incorpora todavía la importación masiva de los archivos del ZIP.
 
 ## 2. Comparación de inventarios de archivos
 
@@ -78,13 +78,13 @@ El informe reporta resultados adicionales de Node, SQLite/restauración, React/J
 
 - `main`: sin modificaciones por este trabajo.
 - `integration/source-import-2026-12-19`: sin modificaciones por este trabajo.
-- Rama de auditoría: incorpora el informe de continuidad y corrección del README.
+- Rama de auditoría: incorpora informe de continuidad, inventario, matriz de trazabilidad, Plan Maestro v0.1 y correcciones del README.
 - PR #1 abierta en borrador hacia la rama de integración original; no fusionada.
 
 ## 10. Secuencia de unificación
 
 1. Obtener y verificar el paquete privado 11.2 identificado por la huella anterior cuando esté disponible en el material de trabajo; hasta entonces, conservarlo como fuente pendiente.
-2. Comparar contenido de los 50 pares de rutas comunes.
+2. Revisar semánticamente los 27 pares con contenido distinto; los 23 pares idénticos ya se verificaron por Git blob SHA-1.
 3. Clasificar los 431 archivos solo del ZIP: fuente, recurso, documentación, configuración privada, dato local, artefacto generado o archivo descartable.
 4. Conservar los 41 archivos exclusivos de GitHub.
 5. Resolver conflictos por módulo con pruebas de regresión, sin sobrescritura ciega.
