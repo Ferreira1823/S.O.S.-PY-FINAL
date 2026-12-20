@@ -18,7 +18,15 @@ Esta matriz relaciona requisitos, fuentes y pruebas existentes. Es una primera t
 | App ciudadana: SOS, sesión, cola, permisos y evidencia | `mobile/panic_button_flutter-master/lib/main.dart`, `services/auth_service.dart`, `services/storage_service.dart`, `services/connectivity_service.dart`, `services/location_service.dart`, `services/evidence_capture_service.dart`, `services/evidence_upload_service.dart` | `test/services/storage_service_outbox_test.dart`, `test/shake_detector_test.dart`; el informe 11.2 reporta 8 pruebas Flutter | Fuentes presentes; Flutter analyze/test/build no ejecutados en este entorno. 11.2 no reproducido |
 | App policial: sesión, asignación, outbox y ubicación | `mobile/police_response_app/lib/main.dart`, `police_outbox.dart`, `police_background_tracking.dart` | Prueba Dart de outbox disponible solo en rama GitHub; el informe 11.2 reporta 5 pruebas Flutter | GitHub contiene ACK por evento; ZIP devuelve contadores agregados; 11.2 reporta almacenamiento v2 segregado no verificado. Reconciliar las tres variantes antes del piloto; scaffold/plataformas y pruebas físicas pendientes |
 | Panel web y build React/TypeScript | `dashboard/emergency-dashboard-master/src/`, `package.json`, `package-lock.json` | `src/App.test.tsx`; informe 11.2 reporta 2 Jest y build con advertencias | Build no ejecutado localmente por dependencias ausentes; reproducir con Node 24/lock |
-| Seguridad de datos biométricos | `mobile/panic_button_flutter-master/lib/services/storage_service.dart`, `biometric_service.dart`, `auth_service.dart` | Diferencia SHA verificada: GitHub guarda CI/contraseña en preferencias; ZIP elimina las claves heredadas | ZIP es candidato más seguro; completar prueba de migración, sesión persistente y UX |
+| Seguridad de datos biométricos | `mobile/panic_button_flutter-master/lib/services/storage_service.dart`, `biometric_service.dart`, `auth_service.dart` | Diferencia SHA verificada: GitHub guarda CI/contraseña en preferencias; ZIP elimina las claves heredadas | Se aplicó en rama de auditoría: migración que elimina CI/contraseña heredados, elimina API de persistencia de credenciales y serializa operaciones de outbox; se agregó prueba Flutter para migración, concurrencia, ACK por emergencia y deduplicación. CI de GitHub falló sin iniciar runners/steps (sin logs); repetición solicitada. Validación local Flutter pendiente |
+
+## Avance técnico incorporado en rama de auditoría
+
+- `storage_service.dart`: eliminación de credenciales biométricas heredadas durante `init`, eliminación de los métodos de escritura/lectura de CI y contraseña, y limpieza de claves al desactivar biometría.
+- Outbox ciudadano: serialización de operaciones read-modify-write para evitar pérdida de eventos SOS concurrentes; ACK admite validar también `emergencyId`.
+- `test/services/storage_service_outbox_test.dart`: regresiones para migración de credenciales, concurrencia, ACK ligado a emergencia y deduplicación/actualización de ubicación.
+- Commit de servicio: `7b5f2c528bf994b3c893c3f267dfdce0df68426a`; commit de pruebas: `e50139ac8af50628ea733e42e809a5a1b412e7fb`.
+- CI iniciado para el commit de pruebas; los cuatro jobs terminaron en fallo antes de registrar runner o pasos y no hay logs disponibles. Se solicitó reintento. No se considera una validación técnica aprobada.
 
 ## Brechas transversales
 
