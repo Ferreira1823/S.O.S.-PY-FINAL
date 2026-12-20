@@ -7,7 +7,7 @@ Se revisó el bloque `dashboard/emergency-dashboard-master` del archivo `DOC-202
 ## Validación reproducida en el ZIP
 
 - 19/19 pruebas Node de `tests/*.test.js`: PASS.
-- 9/9 pruebas SQLite de `tests/*sqlite_test.py`: PASS.
+- 10/10 pruebas SQLite (`tests/*sqlite_test.py` y `tests/sqlite_integrity_test.py`): PASS.
 - Estas pruebas se ejecutaron directamente desde el ZIP extraído.
 - No equivalen a CI en GitHub ni a una prueba de despliegue.
 - No se ejecutó build de React/TypeScript ni prueba E2E del navegador en esta fase.
