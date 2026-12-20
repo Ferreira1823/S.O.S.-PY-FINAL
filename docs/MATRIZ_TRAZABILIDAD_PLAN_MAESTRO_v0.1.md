@@ -31,8 +31,9 @@ Esta matriz relaciona requisitos, fuentes y pruebas existentes. Es una primera t
 ## Corrección adicional del outbox policial
 
 - Se identificó que la cola policial v1 utilizaba una clave global y que el logout borraba pendientes. La nueva v2 separa almacenamiento por servidor y UID Firebase, valida la identidad antes de enviar y conserva pendientes al cerrar sesión.
-- Las pruebas unitarias cubren claves distintas por cuenta/servidor y ámbitos inválidos. Ejecución Flutter pendiente: el SDK no está disponible localmente y el nuevo CI todavía debe finalizar.
+- Se inyectó un adaptador de almacenamiento para pruebas deterministas y se serializaron las operaciones read-modify-write. Se agregaron 9 casos Flutter para aislamiento, limpieza por ámbito, 24 inserciones concurrentes, inserción durante flush, FIFO ante error de red y actualización de GPS.
 - La clave heredada v1 queda intacta y sin reatribución automática; hace falta verificar la titularidad antes de migrar sus eventos.
+- Las ejecuciones CI recientes no iniciaron runner (runner_id=0, sin pasos); el SDK Flutter local tampoco está instalado. La validación de los nuevos tests sigue PENDIENTE.
 - Informe: `docs/CORRECCION_OUTBOX_POLICIAL_AISLAMIENTO_2026-12-20.md`.
 
 ## Brechas transversales
