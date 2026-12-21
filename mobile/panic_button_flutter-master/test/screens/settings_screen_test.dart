@@ -27,8 +27,11 @@ void main() {
       const MaterialApp(home: SettingsScreen()),
     );
 
-    await tester.tap(find.text('Acerca de S.O.S.PY'));
-    await tester.pumpAndSettle();
+    final aboutTile = find.text('Acerca de S.O.S.PY');
+    await tester.ensureVisible(aboutTile);
+    await tester.tap(aboutTile);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.byType(AboutScreen), findsOneWidget);
     expect(find.text('ACERCA DE'), findsOneWidget);
