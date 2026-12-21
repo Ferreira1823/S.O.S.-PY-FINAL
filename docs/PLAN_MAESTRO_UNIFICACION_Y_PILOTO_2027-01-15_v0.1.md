@@ -131,3 +131,14 @@ Integración real 911, CCTV, bases policiales, antecedentes/órdenes, reconocimi
 - Validación: lectura de archivos y compatibilidad estática de nombres/rutas comprobadas por inspección. Flutter/Dart SDK no está disponible; analyze, tests y build siguen PENDIENTES. No se declara compilación.
 - La rama de trabajo sigue siendo `integration/backend-monitoring-e2e-2026-12-21`; no se modificó `main`, no se fusionó ni desplegó.
 - Próxima tarea atómica: recuperar e incorporar la pantalla de registro en la ruta canónica y verificar su contrato con `AuthService.register`.
+
+
+### Registro ciudadano — 21/12/2026
+
+- Se recuperó y creó `mobile/panic_button_flutter-master/lib/screens/register_screen.dart` en la ruta canónica del proyecto Flutter (commit `17b7fc9618390e67973ac9332da4e8a98ec635d4`).
+- La pantalla usa el contrato existente de `AuthService.register`: CI, nombre completo, correo, teléfono, nombre/teléfono de emergencia y contraseña. Normaliza puntos/espacios de la CI antes del envío y valida campos, correo y confirmación de contraseña.
+- Se conserva la consulta ciudadana existente `AuthService.lookupCitizen` y la importación opcional del contacto de emergencia con `flutter_contacts` y `permission_handler`, dependencias presentes en `pubspec.yaml`.
+- Verificación estática posterior a la escritura: PASS en 8 comprobaciones (clase/pantalla, método de registro, siete argumentos requeridos, consulta ciudadana, ruta `/register`, dos dependencias y cuatro imports). La pantalla fue releída desde GitHub.
+- Límite real: Flutter/Dart SDK no está disponible en este entorno; no se ejecutó `dart format`, `flutter analyze`, pruebas ni build. La validación estática no equivale a compilación ni a prueba de Firebase. La consulta externa de CI depende del servicio de terceros y no fue probada en vivo.
+- No se modificó `main`, no se fusionó ni desplegó. La rama de trabajo continúa `integration/backend-monitoring-e2e-2026-12-21`.
+- Próxima tarea atómica: recuperar la pantalla de perfil ciudadano y verificar su constructor/contrato con el flujo de registro y el login antes de integrarla.
