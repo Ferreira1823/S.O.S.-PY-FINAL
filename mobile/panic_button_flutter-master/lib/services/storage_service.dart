@@ -266,6 +266,8 @@ class StorageService {
   int? get emergencyStartTime => _prefs.getInt(_keyEmergencyStartTime);
 
   Future<void> clearUserData() async {
+    // El perfil local pertenece a la sesión saliente y no debe sobrevivir al logout.
+    await _prefs.remove(_keyUserProfile);
     await _prefs.remove(_keyContacts);
     await _prefs.remove(_keyActiveEmergencyId);
     await _prefs.remove(_keyEmergencyStartTime);
