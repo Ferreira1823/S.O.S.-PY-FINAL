@@ -193,3 +193,14 @@
 - Los logs de los cuatro jobs de #343 devolvieron 404 `BlobNotFound`, consistente con que no hay logs de ejecución disponibles. No se ejecutaron tests, analyze, backend ni builds.
 - Esta comprobación no encuentra un fallo en los pasos del workflow: los jobs no llegaron a ejecutar ningún step. Tampoco expone una configuración administrativa que pueda corregirse mediante el repositorio.
 - **Decisión:** no volver a disparar workflows documentales ni reintentar jobs en bucle. Se mantiene el bloqueo externo de asignación GitHub-hosted y la puerta de calidad cerrada hasta evidencia de aprovisionamiento funcional o respuesta de soporte.
+
+
+## Iteración implementada: pantalla de configuración — 21/12/2026
+
+- Añadida `mobile/panic_button_flutter-master/lib/screens/settings_screen.dart` como punto de navegación hacia seis pantallas ya existentes: perfil, contactos, historial, permisos, seguimiento GPS y acerca de S.O.S.PY.
+- No se copiaron los interruptores mock del ZIP original, porque no persistían preferencias ni controlaban servicios reales.
+- Se excluyeron deliberadamente los accesos a Código de Seguridad y Conexión Dashboard: el flujo de PIN sigue detrás de la validación de StorageService y la configuración del dashboard requiere revisar el tratamiento del token antes de exponerla.
+- Añadido `test/screens/settings_screen_test.dart` para verificar destinos publicados y navegación a AboutScreen. Se ajustó la prueba para no depender de `pumpAndSettle` con el fondo animado.
+- Commits publicados: `2b95bc4df38e8ceff4aa4e9032af48100a2fec42`, `c78ffc788055370ce03c7089755d0261c10fac48`, `ae0054c815fcc19655a10a7422784e2637aca21b`.
+- Validación: revisión posterior de los dos archivos desde GitHub y comprobación de imports/rutas contra archivos existentes. **No ejecutado:** Flutter tests ni `flutter analyze`; el SDK local no está disponible y el bloqueo de runners permanece. No se declara PASS de ejecución.
+- **Próxima tarea:** inspeccionar el flujo de configuración del Dashboard y su token de acceso para diseñar una integración compatible con la autenticación Firebase vigente, sin reintroducir credenciales en texto plano.
