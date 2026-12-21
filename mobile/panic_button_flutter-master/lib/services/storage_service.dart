@@ -78,7 +78,26 @@ class StorageService {
   }
 
   Future<void> saveSecurityCode(String code) async {
-    if (!RegExp(r'^\\d{6}
+    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
+      throw ArgumentError('El PIN de seguridad debe contener exactamente seis dígitos');
+    }
+    await _secureStorage.write(key: _keySecureSecurityCode, value: code);
+    final persisted = await _secureStorage.read(key: _keySecureSecurityCode);
+    if (persisted != code) {
+      throw StateError('No se pudo verificar el almacenamiento seguro del PIN');
+    }
+    await _secureStorage.delete(key: _keySecureLegacySecurityCode);
+    await _prefs.remove(_keySecurityCode);
+  }
+
+  Future<String?> getSecurityCode() =>
+      _secureStorage.read(key: _keySecureSecurityCode);
+
+  Future<bool> get hasSecurityCode async =>
+      (await getSecurityCode()) != null;
+
+  Future<bool> get hasLegacySecurityCode async =>
+      (await _secureStorage.read(key: _keySecureLegacySecurityCode)) != null;
 
   // Biometrics
   static const String _keyUseBiometrics = 'use_biometrics';
