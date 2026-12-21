@@ -23,19 +23,20 @@
 - **Fuente:** `panic_button_flutter-master.zip`, SHA-256 verificado `321bef363328dd346e78c6b03fd933692ea2f98108f7311918a92c9b45c96f76`.
 - **Comprobación actual:** `StatusCard` fue restaurado de forma autónoma y ya no depende de la pantalla de permisos ausente. Siguen faltando en la rama:
   - `lib/screens/emergency_active_screen.dart`
-  - `lib/screens/emergency_active_screen.dart`
   - `lib/widgets/command_center_drawer.dart`
   - `lib/widgets/security_pin_modal.dart`
   - otras pantallas transitivas todavía no conciliadas.
 - **Riesgo:** publicar únicamente PanicHomeScreen dejaría imports no resueltos; copiar versiones antiguas sin conciliar servicios podría revertir correcciones de seguridad/outbox.
 - **Decisión:** restaurar dependencias de una en una, verificando contratos actuales. No copiar carpetas completas.
 
-## B-2026-12-21-04 — PIN de seguridad heredado con valor predeterminado débil
+## B-2026-12-21-04 — Política de contraseña/PIN de cierre no conciliada
 
-- **Estado:** ABIERTO — bloquea la restauración directa de `SecurityPinModal`.
-- **Comprobación en ZIP:** el modal compara el PIN ingresado con `StorageService.securityCode`; el servicio heredado usa `1234` como valor predeterminado si no hay PIN configurado.
-- **Riesgo:** una instalación sin PIN configurado podría permitir desactivar la emergencia con un código público y predecible.
-- **Acción requerida:** definir un flujo seguro de configuración/recuperación de PIN y evitar fallback débil antes de integrar el modal.
+- **Estado:** ABIERTO — bloquea la restauración de `SecurityPinModal` y la integración de `EmergencyActiveScreen`.
+- **Comprobación en la rama activa:** `StorageService.securityCode` devuelve `'1234'` cuando no existe valor guardado; `SecurityCodeScreen` y `SecurityPinModal` no existen en la rama.
+- **Comprobación en el ZIP fuente disponible:** `SecurityCodeScreen` valida exactamente cuatro dígitos y `SecurityPinModal` limita la entrada a cuatro. Esta fuente no contiene evidencia de la migración a seis dígitos recordada por el usuario.
+- **Búsqueda de commits:** no se encontró un commit en el repositorio que documente la implementación de seis dígitos.
+- **Riesgo:** una instalación sin credencial configurada puede heredar el valor público `1234`; no se debe habilitar el cierre protegido usando este fallback.
+- **Decisión:** no integrar el modal ni la pantalla activa todavía. Primero conciliar la implementación de seis dígitos que pudo existir en otra fuente con la rama actual, y verificar almacenamiento, alta/cambio, validación, migración de instalaciones existentes y pruebas. No inventar un mecanismo de recuperación ni una dependencia de almacenamiento seguro.
  
 ## B-2026-12-21-05 — servidor principal del dashboard ausente y fuente ZIP insegura
 
