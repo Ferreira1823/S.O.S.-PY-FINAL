@@ -49,7 +49,7 @@ Future<void> main() async {
   await storage.init();
   ConfigService().init();
   await NotificationService().init(requestPermission: !storage.isFirstRun);
-  ConnectivityService().connect();
+  if (Firebase.apps.isNotEmpty) {\n    ConnectivityService().connect();\n  } else {\n    dev.log('Firebase aún no está configurado; la app queda en modo local.');\n  }
   await bg.BackgroundService().initialize();
   HomeController().init();
 
