@@ -19,4 +19,39 @@ void main() {
     expect(canUploadEvidenceForUser(evidenceOwnerUid: 'uid-A', currentUserUid: null), isFalse);
     expect(canUploadEvidenceForUser(evidenceOwnerUid: 'uid-A', currentUserUid: ''), isFalse);
   });
+
+  test('solo ofrece evidencias pendientes al titular autenticado', () {
+    final evidence = <String, dynamic>{
+      'userUid': 'uid-A',
+      'uploadConsent': 'ask',
+      'status': 'stored_locally',
+    };
+    expect(canPromptEvidenceForUser(evidence: evidence, currentUserUid: 'uid-A'), isTrue);
+    expect(canPromptEvidenceForUser(evidence: evidence, currentUserUid: 'uid-B'), isFalse);
+  });
+
+  test('permite reintento consentido fallido solo al titular', () {
+    final evidence = <String, dynamic>{
+      'userUid': 'uid-A',
+      'uploadConsent': 'granted',
+      'status': 'upload_failed',
+    };
+    expect(canPromptEvidenceForUser(evidence: evidence, currentUserUid: 'uid-A'), isTrue);
+    expect(canPromptEvidenceForUser(evidence: evidence, currentUserUid: 'uid-B'), isFalse);
+  });
+
+  test('no vuelve a ofrecer evidencias rechazadas o ya subidas', () {
+    final declined = <String, dynamic>{
+      'userUid': 'uid-A',
+      'uploadConsent': 'declined',
+      'status': 'stored_locally',
+    };
+    final uploaded = <String, dynamic>{
+      'userUid': 'uid-A',
+      'uploadConsent': 'granted',
+      'status': 'uploaded',
+    };
+    expect(canPromptEvidenceForUser(evidence: declined, currentUserUid: 'uid-A'), isFalse);
+    expect(canPromptEvidenceForUser(evidence: uploaded, currentUserUid: 'uid-A'), isFalse);
+  });
 }
