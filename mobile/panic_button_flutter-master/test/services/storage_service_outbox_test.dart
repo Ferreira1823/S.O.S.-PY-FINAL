@@ -38,6 +38,23 @@ void main() {
     expect(pending.map((item) => item['messageId']).toSet(), {'sos-1', 'loc-1'});
   });
 
+  test('full outbox replacement is serialized with concurrent enqueue', () async {
+    await Future.wait([
+      storage.savePendingCriticalMessages([
+        envelope('saved-1', 'EMG-SAVED', 'emergency_activated'),
+      ]),
+      storage.enqueueCriticalMessage(
+        envelope('queued-1', 'EMG-QUEUED', 'emergency_activated'),
+      ),
+    ]);
+
+    final pending = await storage.getPendingCriticalMessages();
+    expect(
+      pending.map((item) => item['messageId']).toSet(),
+      {'saved-1', 'queued-1'},
+    );
+  });
+
   test('ACK with a different emergencyId does not remove the pending message', () async {
     await storage.enqueueCriticalMessage(envelope('sos-2', 'EMG-2', 'emergency_activated'));
 
