@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart' as geo;
 import 'package:http/http.dart' as http;
@@ -32,6 +33,51 @@ class LocationService {
 
     return await Geolocator.getCurrentPosition(
       locationSettings: const LocationSettings(accuracy: LocationAccuracy.bestForNavigation),
+    );
+  }
+
+  /// Stream de ubicación para una emergencia activa.
+  /// En iOS, las actualizaciones en segundo plano requieren autorización
+  /// Always y el modo Background Modes > Location Updates en Xcode.
+  /// Esta configuración no elude las restricciones de iOS ni garantiza
+  /// ejecución continua cuando el sistema suspende la aplicación.
+  Stream<Position> watchEmergencyLocation({
+    int distanceFilterMeters = 5,
+    Duration androidInterval = const Duration(seconds: 3),
+  }) {
+    if (Platform.isAndroid) {
+      return Geolocator.getPositionStream(
+        locationSettings: AndroidSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+          distanceFilter: distanceFilterMeters,
+          intervalDuration: androidInterval,
+          foregroundNotificationConfig: const ForegroundNotificationConfig(
+            notificationTitle: 'SOSPY: emergencia activa',
+            notificationText: 'Compartiendo ubicación con la central de emergencias.',
+            enableWakeLock: true,
+          ),
+        ),
+      );
+    }
+
+    if (Platform.isIOS) {
+      return Geolocator.getPositionStream(
+        locationSettings: AppleSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+          activityType: ActivityType.otherNavigation,
+          distanceFilter: distanceFilterMeters,
+          pauseLocationUpdatesAutomatically: false,
+          showBackgroundLocationIndicator: true,
+          allowBackgroundLocationUpdates: true,
+        ),
+      );
+    }
+
+    return Geolocator.getPositionStream(
+      locationSettings: LocationSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: distanceFilterMeters,
+      ),
     );
   }
 
