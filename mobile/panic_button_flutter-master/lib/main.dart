@@ -49,7 +49,11 @@ Future<void> main() async {
   await storage.init();
   ConfigService().init();
   await NotificationService().init(requestPermission: !storage.isFirstRun);
-  if (Firebase.apps.isNotEmpty) {\n    ConnectivityService().connect();\n  } else {\n    dev.log('Firebase aún no está configurado; la app queda en modo local.');\n  }
+  if (Firebase.apps.isNotEmpty) {
+    ConnectivityService().connect();
+  } else {
+    dev.log('Firebase aún no está configurado; la app queda en modo local.');
+  }
   await bg.BackgroundService().initialize();
   HomeController().init();
 
@@ -65,7 +69,7 @@ Future<void> main() async {
     }
   });
 
-  if (FirebaseAuth.instance.currentUser != null) {
+  if (Firebase.apps.isNotEmpty && FirebaseAuth.instance.currentUser != null) {
     FCMService().initialize();
     await FlutterBackgroundService().startService();
     await AuthService().syncProfile();
