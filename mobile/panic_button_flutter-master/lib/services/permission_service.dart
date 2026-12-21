@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:geolocator/geolocator.dart';
@@ -7,15 +9,27 @@ class PermissionService {
   factory PermissionService() => _instance;
   PermissionService._internal();
 
+  /// Devuelve permisos comunes sin consultar APIs exclusivas de Android en iOS.
   Future<Map<String, PermissionStatus>> checkAllPermissions() async {
-    return {
+    final permissions = <String, PermissionStatus>{
       'location': await Permission.location.status,
       'notification': await Permission.notification.status,
-      'battery': await Permission.ignoreBatteryOptimizations.status,
     };
+    if (Platform.isAndroid) {
+      permissions['battery'] =
+          await Permission.ignoreBatteryOptimizations.status;
+    } else {
+      // iOS no expone el permiso Android de exclusión de optimización.
+      permissions['battery'] = PermissionStatus.denied;
+    }
+    return permissions;
   }
 
+  bool get supportsAndroidBatteryExemption => Platform.isAndroid;
+  bool get supportsPhysicalButtonAccessibility => Platform.isAndroid;
+
   Future<bool> isBatteryOptimizationIgnored() async {
+    if (!Platform.isAndroid) return false;
     return (await Permission.ignoreBatteryOptimizations.status).isGranted;
   }
 
@@ -32,10 +46,12 @@ class PermissionService {
   }
 
   Future<PermissionStatus> requestBatteryOptimizationExemption() async {
+    if (!Platform.isAndroid) return PermissionStatus.denied;
     return Permission.ignoreBatteryOptimizations.request();
   }
 
   Future<void> requestAccessibilityPermission() async {
+    if (!Platform.isAndroid) return;
     const platform =
         MethodChannel('com.example.panic_button_flutter/physical_buttons');
     try {
@@ -47,6 +63,7 @@ class PermissionService {
   }
 
   Future<bool> isAccessibilityServiceEnabled() async {
+    if (!Platform.isAndroid) return false;
     const platform =
         MethodChannel('com.example.panic_button_flutter/physical_buttons');
     try {
