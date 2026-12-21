@@ -66,7 +66,20 @@
 - Commit publicado: `69ed326b6686987137189ac8612057f6c7e4974e`.
 - **Pendiente:** `flutter analyze`, pruebas widget y build Android; Flutter/Dart SDK no está instalado en el entorno de ejecución, por lo que no se declaran PASS.
 
+## Iteración completada: contactos de emergencia
+
+- Restaurada `mobile/panic_button_flutter-master/lib/screens/contacts_screen.dart` y adaptada a las APIs presentes en la rama.
+- Importación desde agenda con permiso explícito, alta manual, listado y eliminación; persistencia local en `StorageService` y sincronización Firestore con `SetOptions(merge: true)` para tolerar documentos de usuario aún no creados.
+- Se corrigió un riesgo heredado: el botón antiguo decía “Probar SMS” pero el servicio no envía SMS y el código original invocaba notificaciones sin `isTest: true`. Ahora se presenta como prueba de aviso, marca `isTest: true`, no usa coordenadas ficticias 0,0 y cancela la prueba si no hay ubicación autorizada/disponible.
+- Se verifica el ciclo de vida del widget tras operaciones asíncronas y se liberan los controladores del diálogo.
+- Dependencias comprobadas en `pubspec.yaml`: `flutter_contacts`, `permission_handler`, `cloud_firestore`, `firebase_auth` y `geolocator`; las clases de fondo/estilo y servicio de notificaciones existen en la rama.
+- Commit publicado: `adc50a36dfb806493e1a6c56907347aeaa78eab1`.
+- Validación estática de imports y firmas contra archivos vigentes: PASS. **No ejecutado:** `flutter analyze`, `flutter test` ni build Android; el entorno no dispone de Flutter/Dart SDK.
+
 ## Próxima tarea atómica
+
+Inspeccionar y adaptar `HistoryScreen` y su dependencia `HistoryDetailScreen` solo si los contratos de repositorio/servicios vigentes pueden verificarse; no restaurar el flujo PIN heredado mientras exista el fallback débil `1234`.
+
 
 Restaurar la siguiente pantalla faltante que no dependa del flujo PIN inseguro; inspeccionar primero `ContactsScreen` y sus servicios/paquetes actuales, luego adaptar y validar una unidad.
 
