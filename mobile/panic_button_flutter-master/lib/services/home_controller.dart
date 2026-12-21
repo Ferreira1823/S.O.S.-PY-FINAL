@@ -50,7 +50,7 @@ class HomeController {
       final message = data['message']?.toString() ?? 'Actualización del centro de control';
       if (emergencyId != null && emergencyId == currentEmergencyId &&
           (status == 'resolved' || status == 'cancelled')) {
-        unawaited(deactivateEmergency(type: status));
+        unawaited(_finalizeFromRemoteStatus());
       }
       if (emergencyId != null && status != null) {
         unawaited(_emergencyRepository.addEmergencyLog(
@@ -105,6 +105,21 @@ class HomeController {
     } catch (error) {
       debugPrint('Error activando SOS por sacudida: $error');
     }
+  }
+
+  Future<void> _finalizeFromRemoteStatus() async {
+    try {
+      await EvidenceCaptureService.instance.stop(reason: 'remote_emergency_closed');
+    } catch (_) {}
+    FlutterBackgroundService().invoke('stopService');
+    await _storage.setActiveEmergencyId(null);
+    await _storage.setEmergencyStartTime(null);
+    try {
+      await HomeWidget.updateWidget(name: 'PanicWidgetProvider');
+    } catch (_) {}
+    currentEmergencyId = null;
+    isActivated = false;
+    onStateChanged?.call();
   }
 
   Future<void> _handleRemoteFinalizationRequest(Map<String, dynamic> data) async {
