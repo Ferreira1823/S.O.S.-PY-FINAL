@@ -26,3 +26,11 @@
 ## Guardarraíl añadido
 
 `scripts/verify-backend-acceptance.sh` detiene la verificación con NO-GO si `server.js` o `database.js` no existen en la rama. Esto evita que una suite de políticas aisladas se confunda con un backend integrado.
+
+## Hallazgo adicional de dependencias del dashboard recuperado
+
+La inspección del `package-lock.json` del ZIP detectó una incompatibilidad declarada: el proyecto fija React 18.3.1 y React-Leaflet 4.2.1, pero `react-leaflet-cluster@4.0.0` exige React/React DOM 19 y React-Leaflet 5. La versión 4 introdujo explícitamente ese cambio incompatible. No se cambió a ciegas: la rama auditada todavía no contiene el árbol completo de frontend para adaptar imports y estilos.
+
+Corrección propuesta para la conciliación: mantener React 18/React-Leaflet 4 y fijar `react-leaflet-cluster@3.1.1` (compatible con React 18 y React-Leaflet 4), o migrar todo el frontend coordinadamente a React 19/React-Leaflet 5. La decisión debe acompañarse de lockfile regenerado y build real. En la línea 3 también deben importarse explícitamente los CSS de clustering según la guía del paquete.
+
+Fuentes: release notes del paquete y su historial de versiones; no se ha ejecutado build que certifique la corrección.
