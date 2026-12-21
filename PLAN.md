@@ -157,3 +157,12 @@
 - El run #324, attempt 2, sigue fallido en cuatro jobs con `runner_id=0` y `steps=[]`; no se ejecutaron pruebas ni compilaciones. La ausencia de self-hosted runners no explica por sí sola este resultado.
 - No se ha determinado la causa raíz del fallo de inicio/asignación de jobs. No se repetirán reintentos ciegos ni se contratarán servicios. Se mantiene bloqueada la validación de PIN hasta disponer de una ejecución real.
 - El workflow `verify.yml` ejecuta analyze/test en la app ciudadana, pero el build Android actual corresponde a la app policial. La incorporación del scaffold Android ciudadano y su job de APK queda para una iteración posterior a la validación de StorageService.
+
+
+## Reintento controlado de GitHub-hosted runners — workflow #334 (21/12/2026)
+
+- Se revisó `.github/workflows/verify.yml`: usa `ubuntu-latest` y `macos-latest`; los runners self-hosted no son necesarios.
+- GitHub Status no reporta incidente de Actions para el 21/12/2026, pero el estado público no garantiza disponibilidad específica para esta cuenta.
+- Se reintentaron los jobs fallidos del run #334 (attempt 2). En el último sondeo, el job macOS volvió a fallar sin runner (`runner_id=0`, cero steps); backend, Flutter estático y Android policial seguían en cola sin runner asignado. No se ejecutaron pruebas, analyze ni builds.
+- No se declara runner restablecido ni validaciones aprobadas. No se harán reintentos repetitivos sin cambio de estado.
+- La siguiente acción técnica queda bloqueada por la asignación de runners GitHub-hosted. Cuando arranque `flutter-static-validation`, verificar explícitamente las cinco pruebas de `test/services/storage_service_pin_test.dart`, `flutter analyze` y backend. Luego, en iteración separada, añadir scaffold Android ciudadano (minSdk 24) y job de APK ciudadano.
