@@ -85,17 +85,19 @@
 - Commits publicados: `4a22008bba8eb47ab4257bffbfa2da0c1788e50a` (historial) y `44a802af48a7a8e5e0b03c6f513636788b8f19a4` (detalle).
 - Validación estática de dependencias/contratos: pendiente de completar con lectura posterior de los archivos publicados. No se ejecutaron `flutter analyze`, `flutter test` ni build; el entorno carece de Flutter/Dart SDK.
 
+## Iteración completada: seguimiento GPS en vivo
+
+- Restaurada `mobile/panic_button_flutter-master/lib/screens/tracking_settings_screen.dart` en la rama de integración.
+- Adaptada a los servicios vigentes: `LocationService.determinePosition()` y `watchEmergencyLocation()`, `ConnectivityService.connectionStream/statusStream/emit()` y el estado de `HomeController`.
+- El stream GPS usa la configuración multiplataforma del servicio existente, en lugar de forzar `AndroidSettings` desde la pantalla.
+- La vista maneja GPS denegado/no disponible con reintento; no inventa coordenadas ni centra el mapa en 0,0. Cancela sus suscripciones al desmontarse y protege actualizaciones con `mounted`.
+- La solicitud de refuerzos valida ID de emergencia y conexión antes de emitir; la UI no afirma envío cuando está offline.
+- Validación estática por lectura posterior del archivo y contraste de imports/firmas contra servicios de la rama: PASS. **No ejecutado:** `flutter analyze`, `flutter test` ni build; el entorno no dispone de Flutter/Dart SDK.
+- Commit de código publicado: `3671b0302a4461b9ae446f4a578e23cc84fc9906`.
+
 ## Próxima tarea atómica
 
-Inspeccionar y restaurar `TrackingSettingsScreen` contra los servicios actuales; verificar permisos, persistencia y estados antes de publicar.
-
-
-Inspeccionar y adaptar `HistoryScreen` y su dependencia `HistoryDetailScreen` solo si los contratos de repositorio/servicios vigentes pueden verificarse; no restaurar el flujo PIN heredado mientras exista el fallback débil `1234`.
-
-
-Restaurar la siguiente pantalla faltante que no dependa del flujo PIN inseguro; inspeccionar primero `ContactsScreen` y sus servicios/paquetes actuales, luego adaptar y validar una unidad.
-
-Completar la conciliación funcional de la app ciudadana: revisar el contrato de `PanicHomeScreen` y sus dependencias faltantes contra los servicios actuales; no restaurar el modal PIN heredado mientras `StorageService.securityCode` conserve el fallback débil `1234`. La siguiente unidad debe ser una pantalla/dependencia con imports y APIs verificables, más prueba mínima.
+Inspeccionar `EmergencyActiveScreen` desde el ZIP y sus contratos transitivos actuales; restaurarla únicamente si sus imports y APIs pueden adaptarse sin reintroducir flujos inseguros. Mantener bloqueado el modal PIN heredado mientras exista el fallback débil `1234`.
 
 ## Hitos para el piloto controlado — 15/01/2027
 
