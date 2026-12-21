@@ -23,10 +23,10 @@
 - **Fuente:** `panic_button_flutter-master.zip`, SHA-256 verificado `321bef363328dd346e78c6b03fd933692ea2f98108f7311918a92c9b45c96f76`.
 - **Comprobación actual:** `StatusCard` fue restaurado de forma autónoma y ya no depende de la pantalla de permisos ausente. Siguen faltando en la rama:
   - `lib/screens/emergency_active_screen.dart`
-  - `lib/screens/history_screen.dart`
+  - `lib/screens/emergency_active_screen.dart`
   - `lib/widgets/command_center_drawer.dart`
   - `lib/widgets/security_pin_modal.dart`
-  - `lib/screens/permission_settings_screen.dart` y otras pantallas transitivas.
+  - otras pantallas transitivas todavía no conciliadas.
 - **Riesgo:** publicar únicamente PanicHomeScreen dejaría imports no resueltos; copiar versiones antiguas sin conciliar servicios podría revertir correcciones de seguridad/outbox.
 - **Decisión:** restaurar dependencias de una en una, verificando contratos actuales. No copiar carpetas completas.
 
@@ -53,3 +53,11 @@
 - PR #5 permanece abierta en borrador; no fusionar su rama original sin revisar el diff actualizado.
 - Ninguna PR fue fusionada y `main` permanece intacta.
 
+
+ 
+## B-2026-12-21-06 — Validación de seguimiento GPS pendiente de Flutter SDK
+
+- **Estado:** ABIERTO solo para validación de ejecución.
+- **Implementación:** `TrackingSettingsScreen` restaurada y publicada en la rama de integración; sus imports y firmas se contrastaron con `LocationService`, `ConnectivityService`, `HomeController` y dependencias declaradas.
+- **Limitación:** no se puede ejecutar `flutter analyze`, pruebas widget ni build Android/iOS porque el entorno no tiene Flutter/Dart SDK.
+- **Acción requerida:** ejecutar esas validaciones en un runner Flutter antes de considerar el módulo apto para piloto.
