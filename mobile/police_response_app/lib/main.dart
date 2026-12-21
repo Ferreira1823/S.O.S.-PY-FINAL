@@ -197,7 +197,7 @@ class PoliceHome extends StatefulWidget {
 }
 
 class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
-  final _outbox = PoliceOutbox();
+  late final PoliceOutbox _outbox;
   String? _error;
   Map<String, dynamic>? _unit;
   List<dynamic> _assignments = [];
@@ -214,6 +214,8 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final identity = FirebaseAuth.instance.currentUser?.uid ?? 'unauthenticated';
+    _outbox = PoliceOutbox(serverUrl: widget.baseUrl, accountId: identity);
     _load();
     _flushOutbox();
     _initNotifications();
@@ -297,6 +299,11 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
   }
 
   Future<bool> _sendOutboxItem(Map<String, dynamic> item) async {
+    // Si la sesión cambia mientras la app está abierta, jamás enviar la cola
+    // de una identidad usando el token de otra.
+    if (FirebaseAuth.instance.currentUser?.uid != _outbox.ownerId) {
+      throw StateError('La identidad activa no coincide con la propietaria de la cola.');
+    }
     try {
       await _request(
         item['method'].toString(),
@@ -481,7 +488,8 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     _socket?.disconnect();
     _socket?.dispose();
     await PoliceBackgroundTracking.stop();
-    await _outbox.clear();
+    // No borrar acciones pendientes al cerrar sesión: quedan cifradas y aisladas
+    // por servidor/UID para reanudarse solo si vuelve la misma identidad.
     await FirebaseAuth.instance.signOut();
     await const FlutterSecureStorage().delete(key: 'sospy_police_server_url_v1');
     if (mounted) Navigator.of(context).pushAndRemoveUntil(

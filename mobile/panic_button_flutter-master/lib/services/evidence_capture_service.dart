@@ -26,6 +26,7 @@ class EvidenceCaptureService {
   CameraController? _camera;
   AudioRecorder? _audioRecorder;
   String? _filePath;
+  String? _captureOwnerUid;
   bool _stopping = false;
 
   Future<void> recoverInterruptedCapture() async {
@@ -53,6 +54,7 @@ class EvidenceCaptureService {
     if (!{'audio','video','audio_video'}.contains(mode)) return;
     if (state.value.recording) return;
     try {
+      _captureOwnerUid = FirebaseAuth.instance.currentUser?.uid;
       final needsCamera = mode == 'video' || mode == 'audio_video';
       final needsMicrophone = mode == 'audio' || mode == 'audio_video';
       if (needsCamera && !(await Permission.camera.status).isGranted) throw Exception('Permiso de cámara no concedido; configurá evidencias antes de activar SOS');
@@ -78,7 +80,7 @@ class EvidenceCaptureService {
         await _camera!.startVideoRecording();
       }
 
-      await _storage.saveActiveEvidence({'emergencyId':emergencyId,'userUid':FirebaseAuth.instance.currentUser?.uid,'mode':mode,'path':_filePath,'startedAt':startedAt.toIso8601String(),'status':'recording'});
+      await _storage.saveActiveEvidence({'emergencyId':emergencyId,'userUid':_captureOwnerUid,'mode':mode,'path':_filePath,'startedAt':startedAt.toIso8601String(),'status':'recording'});
       state.value = EvidenceCaptureState(recording:true,mode:mode,emergencyId:emergencyId,startedAt:startedAt,cameraController:_camera);
     } catch (error) {
       await _disposeCaptureResources();
@@ -109,7 +111,7 @@ class EvidenceCaptureService {
       final record = <String, dynamic>{
         'clientEvidenceId': 'local_${DateTime.now().microsecondsSinceEpoch}',
         'emergencyId': current.emergencyId,
-        'userUid': FirebaseAuth.instance.currentUser?.uid,
+        'userUid': _captureOwnerUid,
         'mode': current.mode,
         'path': savedPath,
         'startedAt': current.startedAt?.toIso8601String(),
@@ -140,5 +142,6 @@ class EvidenceCaptureService {
     try { await _audioRecorder?.dispose(); } catch (_) {}
     _audioRecorder = null;
     _filePath = null;
+    _captureOwnerUid = null;
   }
 }

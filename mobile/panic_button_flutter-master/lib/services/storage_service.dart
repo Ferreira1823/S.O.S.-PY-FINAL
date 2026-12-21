@@ -7,9 +7,14 @@ class StorageService {
   StorageService._internal();
 
   late SharedPreferences _prefs;
+  // Serializa operaciones read-modify-write para no perder eventos SOS concurrentes.
+  Future<void> _pendingMessageMutation = Future<void>.value();
 
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
+    // Migración: elimina credenciales biométricas heredadas almacenadas en texto plano.
+    await _prefs.remove(_keyBiometricCi);
+    await _prefs.remove(_keyBiometricPass);
   }
   Future<void> reload() async {
     await _prefs.reload();
@@ -49,19 +54,15 @@ class StorageService {
 
   Future<void> setUseBiometrics(bool value) async {
     await _prefs.setBool(_keyUseBiometrics, value);
+    if (!value) {
+      await _prefs.remove(_keyBiometricCi);
+      await _prefs.remove(_keyBiometricPass);
+    }
   }
 
   bool get useBiometrics => _prefs.getBool(_keyUseBiometrics) ?? false;
 
-  Future<void> saveBiometricCredentials(String ci, String pass) async {
-    await _prefs.setString(_keyBiometricCi, ci);
-    await _prefs.setString(_keyBiometricPass, pass);
-    await _prefs.setBool(_keyUseBiometrics, true);
-  }
-
-  String? get biometricCi => _prefs.getString(_keyBiometricCi);
-  String? get biometricPass => _prefs.getString(_keyBiometricPass);
-
+  // Nunca persistir CI ni contraseñas: biometría solo desbloquea una sesión Firebase.
   Future<void> clearBiometricCredentials() async {
     await _prefs.remove(_keyBiometricCi);
     await _prefs.remove(_keyBiometricPass);
@@ -118,28 +119,43 @@ class StorageService {
     await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
   }
 
-  Future<void> enqueueCriticalMessage(Map<String, dynamic> message) async {
-    final messages = await getPendingCriticalMessages();
-    final id = message['messageId'];
-    if (id != null) {
-      final existingIndex = messages.indexWhere((item) => item['messageId'] == id);
-      if (existingIndex >= 0) {
-        // Para ubicación, conservar siempre el punto más reciente mientras no haya ACK.
-        if (message['type'] == 'location_update') {
-          messages[existingIndex] = message;
-          await savePendingCriticalMessages(messages);
-        }
-        return;
-      }
-    }
-    messages.add(message);
-    await savePendingCriticalMessages(messages);
+  Future<void> _serializePendingMessageMutation(Future<void> Function() action) {
+    final operation = _pendingMessageMutation.then((_) => action());
+    _pendingMessageMutation = operation.catchError((Object _) {});
+    return operation;
   }
 
-  Future<void> acknowledgeCriticalMessage(String messageId) async {
-    final messages = await getPendingCriticalMessages();
-    messages.removeWhere((item) => item['messageId'] == messageId);
-    await savePendingCriticalMessages(messages);
+  Future<void> enqueueCriticalMessage(Map<String, dynamic> message) {
+    return _serializePendingMessageMutation(() async {
+      final messages = await getPendingCriticalMessages();
+      final id = message['messageId'];
+      if (id != null) {
+        final existingIndex = messages.indexWhere((item) => item['messageId'] == id);
+        if (existingIndex >= 0) {
+          // Ubicación: conservar el punto más reciente; activación SOS: el primero.
+          if (message['type'] == 'location_update') {
+            messages[existingIndex] = message;
+            await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+          }
+          return;
+        }
+      }
+      messages.add(message);
+      await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+    });
+  }
+
+  Future<void> acknowledgeCriticalMessage(String messageId, {String? emergencyId}) {
+    return _serializePendingMessageMutation(() async {
+      final messages = await getPendingCriticalMessages();
+      messages.removeWhere((item) {
+        if (item['messageId'] != messageId) return false;
+        if (emergencyId == null || emergencyId.isEmpty) return true;
+        final payload = item['data'];
+        return payload is Map && payload['emergencyId']?.toString() == emergencyId;
+      });
+      await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+    });
   }
 
   // Preferencias de captura de evidencias ciudadanas.
