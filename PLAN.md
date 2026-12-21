@@ -148,3 +148,12 @@
 - No se cambió main ni se integraron pantallas en esta tarea.
 - Validación: revisión estructural del diff; flutter test/flutter analyze no ejecutables en este entorno por ausencia del SDK. El workflow GitHub Actions #324 se reintentó (attempt 2), pero los jobs Linux volvieron a terminar con runner_id=0 y sin steps; el job macOS también falló sin asignar runner. No hay ejecución de pruebas/build ni logs recuperables. No hay evidencia para atribuirlo a un error del código. No se declara PASS de ejecución.
 - Pendiente: flutter pub get y ejecutar flutter test test/services/storage_service_pin_test.dart, flutter analyze y build Android en runner con Flutter; verificar/fijar minSdk = 24 cuando se incorpore el proyecto Android nativo.
+
+
+## Revisión de GitHub Actions desde móvil — 21/12/2026
+
+- El propietario confirmó en Settings → Actions → General que «Permitir todas las acciones y flujos de trabajo reutilizables» está seleccionado.
+- Settings → Actions → Runners muestra que no hay runners self-hosted configurados. Esto es compatible con el uso de runners GitHub-hosted (`ubuntu-latest`/`macos-latest`) y no requiere registrar máquinas propias.
+- El run #324, attempt 2, sigue fallido en cuatro jobs con `runner_id=0` y `steps=[]`; no se ejecutaron pruebas ni compilaciones. La ausencia de self-hosted runners no explica por sí sola este resultado.
+- No se ha determinado la causa raíz del fallo de inicio/asignación de jobs. No se repetirán reintentos ciegos ni se contratarán servicios. Se mantiene bloqueada la validación de PIN hasta disponer de una ejecución real.
+- El workflow `verify.yml` ejecuta analyze/test en la app ciudadana, pero el build Android actual corresponde a la app policial. La incorporación del scaffold Android ciudadano y su job de APK queda para una iteración posterior a la validación de StorageService.
