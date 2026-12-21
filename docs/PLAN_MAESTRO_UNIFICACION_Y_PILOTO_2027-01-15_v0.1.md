@@ -151,3 +151,13 @@ Integración real 911, CCTV, bases policiales, antecedentes/órdenes, reconocimi
 - Se registró el bloqueo B-2026-12-21-01 en `BLOQUEOS.md`. No se creó una pantalla sustituta ni se inventaron APIs: se requiere recuperar el archivo original/ZIP o identificar una rama/commit que lo contenga.
 - No se modificó `main`, no se fusionó ni desplegó. La tarea queda detenida hasta recuperar la fuente.
 - El avance global verificable se mantiene conservadoramente en 45%; no se aumenta por cambios estáticos sin analyze/build ni pruebas en dispositivos.
+
+
+### Aislamiento de perfil local al cerrar sesión — 21/12/2026
+
+- Se corrigió `StorageService.clearUserData()` para eliminar también `user_profile` de la sesión saliente, además de contactos e identificadores/tiempos SOS locales. La cola crítica particionada y los archivos de evidencia no se modifican en esta operación.
+- Se agregó `test/services/storage_service_identity_test.dart` con dos casos: eliminación de perfil/contactos/estado SOS y preservación de configuración del dashboard/preferencia biométrica.
+- Commits: implementación `90cfad256ae0980cee0d2973f6ff3bdc19518d6c`; pruebas `779f1582331920f7e1a6c905499636b8d849e766`.
+- Validación: revisión estática del cambio y del test en GitHub. Flutter/Dart SDK no disponible; los tests aún no fueron ejecutados. No se declara PASS de ejecución.
+- No se modificó `main`, no hubo merge ni despliegue.
+- Próxima tarea independiente: revisar el ciclo de cierre de sesión y el enrutamiento para asegurar que una sesión saliente no conserve vistas/estado en memoria; requiere inspección de navegación antes de tocar código.
