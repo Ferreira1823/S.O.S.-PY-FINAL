@@ -36,3 +36,20 @@
 - **Comprobación en ZIP:** el modal compara el PIN ingresado con `StorageService.securityCode`; el servicio heredado usa `1234` como valor predeterminado si no hay PIN configurado.
 - **Riesgo:** una instalación sin PIN configurado podría permitir desactivar la emergencia con un código público y predecible.
 - **Acción requerida:** definir un flujo seguro de configuración/recuperación de PIN y evitar fallback débil antes de integrar el modal.
+ 
+## B-2026-12-21-05 — servidor principal del dashboard ausente y fuente ZIP insegura
+
+- **Estado:** ABIERTO — bloquea el arranque verificable del backend/dashboard integrado.
+- **GitHub:** la rama activa contiene políticas auxiliares de autenticación/autorización, evidencias, flujo policial y pruebas, pero no contiene `dashboard/emergency-dashboard-master/server.js` ni `database.js`.
+- **ZIP dashboard:** contiene ambos archivos, pero la copia de `server.js` no es importable de forma segura: habilita CORS `*`, permite conexiones Socket.IO a namespaces sin autenticación visible y no contiene verificación Firebase ID token / middleware de autorización en sus rutas.
+- **Validación de fuente:** `node --check server.js` PASS (solo sintaxis); esto no acredita seguridad ni integración funcional.
+- **Decisión:** no copiar el servidor heredado ni su base SQLite de demostración. Hay que reconstruir/adaptar el entrypoint para usar las políticas actuales y contratos de datos existentes, con pruebas HTTP/Socket.IO de autenticación, propiedad UID y roles antes de habilitarlo.
+
+## Conciliación de PR — 21/12/2026
+
+- PR #1 y PR #2 forman la secuencia base de integración; no son trabajos duplicados.
+- PR #3 y PR #4 son aportes documentales separados.
+- La corrección de reintentos por titular de PR #5 ya se aplicó a la rama activa (`canPromptEvidenceForUser`, conservación de pendientes y revalidación tras renovar token).
+- PR #5 permanece abierta en borrador; no fusionar su rama original sin revisar el diff actualizado.
+- Ninguna PR fue fusionada y `main` permanece intacta.
+
