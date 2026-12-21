@@ -101,10 +101,26 @@ class StorageService {
   String? get activeEmergencyId => _prefs.getString(_keyActiveEmergencyId);
 
   // Outbox local de mensajes críticos: permite reintentar alertas SOS sin conexión.
-  static const String _keyPendingMessages = 'pending_critical_messages';
+  static const String _legacyPendingMessagesKey = 'pending_critical_messages';
 
-  Future<List<Map<String, dynamic>>> getPendingCriticalMessages() async {
-    final raw = _prefs.getString(_keyPendingMessages);
+  bool get hasUnattributedLegacyPendingMessages =>
+      (_prefs.getString(_legacyPendingMessagesKey) ?? '').isNotEmpty;
+
+  String _pendingMessagesKey({required String ownerUid, required String serverScope}) {
+    final owner = ownerUid.trim();
+    final server = serverScope.trim();
+    if (owner.isEmpty || server.isEmpty) {
+      throw ArgumentError('ownerUid y serverScope son obligatorios para la cola SOS');
+    }
+    final scope = base64Url.encode(utf8.encode('$server|$owner')).replaceAll('=', '');
+    return 'pending_critical_messages_v2_$scope';
+  }
+
+  Future<List<Map<String, dynamic>>> getPendingCriticalMessages({
+    required String ownerUid,
+    required String serverScope,
+  }) async {
+    final raw = _prefs.getString(_pendingMessagesKey(ownerUid: ownerUid, serverScope: serverScope));
     if (raw == null || raw.isEmpty) return <Map<String, dynamic>>[];
     try {
       final decoded = jsonDecode(raw);
@@ -115,14 +131,17 @@ class StorageService {
     }
   }
 
-  Future<void> savePendingCriticalMessages(List<Map<String, dynamic>> messages) {
-    // La sustitución completa también debe compartir la cola de serialización:
-    // de lo contrario puede pisar un enqueue/ACK que ocurra simultáneamente.
+  Future<void> savePendingCriticalMessages(
+    List<Map<String, dynamic>> messages, {
+    required String ownerUid,
+    required String serverScope,
+  }) {
     return _serializePendingMessageMutation(() async {
+      final key = _pendingMessagesKey(ownerUid: ownerUid, serverScope: serverScope);
       final snapshot = messages
           .map((message) => Map<String, dynamic>.from(message))
           .toList(growable: false);
-      await _prefs.setString(_keyPendingMessages, jsonEncode(snapshot));
+      await _prefs.setString(key, jsonEncode(snapshot));
     });
   }
 
@@ -132,36 +151,45 @@ class StorageService {
     return operation;
   }
 
-  Future<void> enqueueCriticalMessage(Map<String, dynamic> message) {
+  Future<void> enqueueCriticalMessage(
+    Map<String, dynamic> message, {
+    required String ownerUid,
+    required String serverScope,
+  }) {
     return _serializePendingMessageMutation(() async {
-      final messages = await getPendingCriticalMessages();
+      final key = _pendingMessagesKey(ownerUid: ownerUid, serverScope: serverScope);
+      final messages = await getPendingCriticalMessages(ownerUid: ownerUid, serverScope: serverScope);
       final id = message['messageId'];
       if (id != null) {
         final existingIndex = messages.indexWhere((item) => item['messageId'] == id);
         if (existingIndex >= 0) {
-          // Ubicación: conservar el punto más reciente; activación SOS: el primero.
           if (message['type'] == 'location_update') {
-            messages[existingIndex] = message;
-            await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+            messages[existingIndex] = Map<String, dynamic>.from(message);
+            await _prefs.setString(key, jsonEncode(messages));
           }
           return;
         }
       }
-      messages.add(message);
-      await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+      messages.add(Map<String, dynamic>.from(message));
+      await _prefs.setString(key, jsonEncode(messages));
     });
   }
 
-  Future<void> acknowledgeCriticalMessage(String messageId, {String? emergencyId}) {
+  Future<void> acknowledgeCriticalMessage(
+    String messageId, {
+    String? emergencyId,
+    required String ownerUid,
+    required String serverScope,
+  }) {
     return _serializePendingMessageMutation(() async {
-      final messages = await getPendingCriticalMessages();
+      final key = _pendingMessagesKey(ownerUid: ownerUid, serverScope: serverScope);
+      final messages = await getPendingCriticalMessages(ownerUid: ownerUid, serverScope: serverScope);
       messages.removeWhere((item) {
-        if (item['messageId'] != messageId) return false;
-        if (emergencyId == null || emergencyId.isEmpty) return true;
+        if (item['messageId'] != messageId || emergencyId == null || emergencyId.isEmpty) return false;
         final payload = item['data'];
         return payload is Map && payload['emergencyId']?.toString() == emergencyId;
       });
-      await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+      await _prefs.setString(key, jsonEncode(messages));
     });
   }
 
