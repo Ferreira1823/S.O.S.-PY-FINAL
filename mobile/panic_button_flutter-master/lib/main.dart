@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 
 import 'app_navigator.dart';
-import 'firebase_options.dart';
 import 'screens/login_screen.dart';
 import 'screens/panic_home_screen.dart';
 import 'screens/profile_screen.dart';
@@ -29,7 +28,7 @@ final GlobalKey<ScaffoldMessengerState> messengerKey =
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp();
   dev.log('Handling background message: ${message.messageId}');
   if (message.notification != null) {
     debugPrint('Background notification: ${message.notification?.title}');
@@ -40,9 +39,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    await Firebase.initializeApp();
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   } catch (error, stackTrace) {
     dev.log('Firebase initialization error', error: error, stackTrace: stackTrace);
