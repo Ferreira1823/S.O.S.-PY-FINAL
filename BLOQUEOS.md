@@ -32,12 +32,12 @@
 ## B-2026-12-21-04 — Política de contraseña/PIN de cierre no conciliada
 
 - **Estado:** ABIERTO — bloquea la restauración de `SecurityPinModal` y la integración de `EmergencyActiveScreen`.
-- **Comprobación en la rama activa:** `StorageService.securityCode` devuelve `'1234'` cuando no existe valor guardado; `SecurityCodeScreen` y `SecurityPinModal` no existen en la rama.
-- **Comprobación en el ZIP fuente disponible:** `SecurityCodeScreen` valida exactamente cuatro dígitos y `SecurityPinModal` limita la entrada a cuatro. Esta fuente no contiene evidencia de la migración a seis dígitos recordada por el usuario.
-- **Búsqueda de commits:** no se encontró un commit en el repositorio que documente la implementación de seis dígitos.
-- **Riesgo:** una instalación sin credencial configurada puede heredar el valor público `1234`; no se debe habilitar el cierre protegido usando este fallback.
-- **Decisión:** no integrar el modal ni la pantalla activa todavía. Primero conciliar la implementación de seis dígitos que pudo existir en otra fuente con la rama actual, y verificar almacenamiento, alta/cambio, validación, migración de instalaciones existentes y pruebas. No inventar un mecanismo de recuperación ni una dependencia de almacenamiento seguro.
- 
+- **Evidencia documental localizada:** `docs/FASE5B_AVANCE_COMPONENTE_APP_CIUDADANA.md` (19/12/2026) afirma que se implementó PIN obligatorio de seis dígitos con `flutter_secure_storage`, migración desde SharedPreferences y actualización de PIN heredado. Es una declaración de avance, no el código de implementación.
+- **Árbol de la rama activa:** `pubspec.yaml` no declara `flutter_secure_storage`; `StorageService` usa SharedPreferences para `security_code` y conserva fallback `'1234'`; no existen `SecurityCodeScreen` ni `SecurityPinModal`.
+- **Búsqueda ampliada:** revisadas todas las siete ramas del repositorio y los archivos/parches de PR #1 y #2. No aparece una rama adicional de PIN ni un cambio de implementación de seis dígitos. La búsqueda de código solo devuelve el informe documental. El ZIP fuente disponible contiene validación de cuatro dígitos.
+- **Riesgo:** activar el cierre con el estado actual permitiría el fallback público; copiar el modal del ZIP mantendría el PIN de cuatro dígitos. Añadir ahora una dependencia/API sin una fuente verificable incumpliría la conciliación solicitada.
+- **Decisión:** bloqueo permanece abierto. No integrar modal ni pantalla activa hasta recuperar la implementación verificable o definir y validar el contrato completo de almacenamiento seguro, alta/cambio, migración de instalaciones existentes y tests. No inventar un mecanismo de recuperación ni considerar el informe documental como evidencia de código.
+
 ## B-2026-12-21-05 — servidor principal del dashboard ausente y fuente ZIP insegura
 
 - **Estado:** ABIERTO — bloquea el arranque verificable del backend/dashboard integrado.
