@@ -97,3 +97,11 @@
 - La página oficial GitHub Status informa Actions operativo y no registra incidente el 21/12/2026. Esto descarta un incidente general publicado, pero no descarta restricciones específicas de cuenta/repositorio ni un fallo de aprovisionamiento no publicado.
 - No hay logs de ejecución ni steps porque los jobs no llegaron a iniciar en un runner. No existe evidencia técnica para atribuir la causa a YAML, código Flutter, cuota o permisos de workflow.
 - Se detiene el diagnóstico automatizado aquí: no repetir reintentos sin un cambio observable ni registrar runners propios. Para continuar con la causa raíz se necesita información administrativa de Actions/usage o respuesta de soporte GitHub sobre jobs fallidos antes de iniciar. Validaciones de PIN, analyze y backend permanecen sin ejecutar.
+
+
+### Confirmación adicional — workflows #338–#340 (21/12/2026)
+
+- Se consultaron los jobs de los runs #338, #339 y #340. Los cuatro jobs de cada run terminaron `failure`, `runner_id=0`, `steps=[]`; por tanto, no existe salida de test, analyze, backend ni build que pueda depurarse como error de código.
+- GitHub Status muestra Actions como operativo y sin incidentes reportados el 21/12/2026: https://www.githubstatus.com/. Esto no excluye límites, políticas o fallos de aprovisionamiento específicos de la cuenta.
+- El conector disponible permite leer/reintentar jobs, pero no administrar cuotas/billing, políticas administrativas ni abrir un caso de soporte en nombre del propietario. No hay base para alterar el workflow o afirmar que el runner quedó reparado.
+- **Bloqueo para el propietario:** abrir un caso en GitHub Support (https://support.github.com/contact) con repositorio privado `Ferreira1823/S.O.S.-PY-FINAL`, workflow `S.O.S.PY verification`, runs #338–#340, y solicitar investigación de jobs que fallan al aprovisionar GitHub-hosted runners (`runner_id=0`, `steps=[]`) pese a usar labels estándar `ubuntu-latest`/`macos-latest` y tener Actions habilitado. No compartir tokens ni secretos. Adjuntar captura de Actions General y detalle de Actions usage/limits si soporte lo solicita.
