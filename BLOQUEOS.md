@@ -60,6 +60,13 @@
 - **Limitación:** no se puede ejecutar `flutter analyze`, pruebas widget ni build Android/iOS porque el entorno no tiene Flutter/Dart SDK.
 - **Acción requerida:** ejecutar esas validaciones en un runner Flutter antes de considerar el módulo apto para piloto.
 
+## B-2026-12-21-08 — Runner CI sin ejecución de jobs Flutter
+
+- **Estado:** ABIERTO — impide validar automáticamente esta iteración.
+- **Evidencia:** GitHub Actions workflow run #324 (`S.O.S.PY verification`) asociado al commit `d5ad0d9cc16649edd08d8a2220139156aa43afae` terminó en `failure` en los cuatro jobs (`backend-and-database`, `police-android-debug-build`, `police-ios-no-codesign-build`, `flutter-static-validation`).
+- **Diagnóstico disponible:** GitHub reporta `runner_id = 0`, arrays `steps` vacíos y los logs de los jobs devuelven 404 BlobNotFound. No se puede determinar si falló la asignación del runner o el inicio del job; no existe evidencia de fallo de compilación/test del código.
+- **Acción requerida:** restaurar/confirmar disponibilidad de runners GitHub Actions y volver a ejecutar el workflow; después ejecutar el test específico del PIN y el análisis/build Flutter.
+
 ## B-2026-12-21-07 — Compatibilidad Android de almacenamiento seguro sin verificar
 
 - **Estado:** PARCIALMENTE RESUELTO — decisión de producto tomada y dependencia/servicio implementados; sigue bloqueada la verificación del minSdk efectivo y el build Android.
