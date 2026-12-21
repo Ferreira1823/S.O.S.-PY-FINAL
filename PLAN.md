@@ -184,3 +184,12 @@
 - Las herramientas disponibles no tienen permisos para administrar billing/limits o abrir tickets de GitHub Support. No se cambia YAML ni se repiten reintentos ciegos.
 - Bloqueo externo: el propietario debe pedir a GitHub Support que investigue los runs #338–#340 y la asignación de GitHub-hosted runners `ubuntu-latest`/`macos-latest` con `runner_id=0` y cero steps. No compartir secretos ni tokens.
 - Calidad: cinco tests PIN, `flutter analyze`, backend/database y build siguen SIN EJECUTAR. Mantener el scaffold Android ciudadano detrás de esta puerta de validación.
+
+
+## Verificación adicional directa de GitHub Actions — runs #342–#343 (21/12/2026)
+
+- Se consultó directamente la API de GitHub para los dos runs más recientes del workflow: #342 (push, ID 50904013367) y #343 (pull_request, ID 50904016686), ambos sobre commit `f483c7b5671cdda0139b4edf6a224c062987ab9d`.
+- Los ocho jobs (cuatro por run) terminaron `failure`; la respuesta REST confirma `runner_id=0`, `runner_name=""` y `steps=[]` en cada job. Labels solicitados: `ubuntu-latest` y `macos-latest`.
+- Los logs de los cuatro jobs de #343 devolvieron 404 `BlobNotFound`, consistente con que no hay logs de ejecución disponibles. No se ejecutaron tests, analyze, backend ni builds.
+- Esta comprobación no encuentra un fallo en los pasos del workflow: los jobs no llegaron a ejecutar ningún step. Tampoco expone una configuración administrativa que pueda corregirse mediante el repositorio.
+- **Decisión:** no volver a disparar workflows documentales ni reintentar jobs en bucle. Se mantiene el bloqueo externo de asignación GitHub-hosted y la puerta de calidad cerrada hasta evidencia de aprovisionamiento funcional o respuesta de soporte.
