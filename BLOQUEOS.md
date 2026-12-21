@@ -81,3 +81,11 @@
 - **Evidencia adicional (21/12/2026):** documentación y changelog oficial de `flutter_secure_storage`: línea 10.x requiere Android API 23; línea 11.x elevó `minSdk` a API 24. La configuración `flutter_launcher_icons.min_sdk_android: 21` no demuestra el `minSdk` efectivo de la aplicación. El repositorio no contiene `android/app/build.gradle` ni `build.gradle.kts`. Referencias: https://pub.dev/packages/flutter_secure_storage/changelog y https://pub.dev/packages/flutter_secure_storage.
 - **Decisión:** el usuario confirmó API 24. Se incorporó flutter_secure_storage ^11.2.0 y se implementó almacenamiento seguro/migración en StorageService con pruebas unitarias. El valor heredado queda en una clave segura separada y no autentica el cierre SOS; la copia en SharedPreferences solo se elimina tras lectura de verificación.
 - **Pendiente real:** el proyecto Android nativo (android/app/build.gradle o .kts) no existe en esta rama, por lo que todavía no se puede verificar ni fijar minSdk = 24. Tampoco hay Flutter/Dart SDK local para resolver dependencias y ejecutar pruebas/build. No integrar UI de PIN ni pantalla de emergencia hasta validar el contrato y los tests en runner Flutter.
+
+
+### Actualización de diagnóstico — workflow #334, attempt 2 (21/12/2026)
+
+- Se comprobó que el workflow usa `ubuntu-latest` para backend, Flutter y Android policial, y `macos-latest` para iOS. No depende de runners self-hosted.
+- Se consultó el estado público de GitHub: no figura incidente de Actions para el 21/12/2026. Esto no descarta un problema específico de cuenta/repositorio.
+- Se reintentaron los jobs fallidos del run #334. En attempt 2, `police-ios-no-codesign-build` volvió a terminar en failure con `runner_id=0` y cero steps; `backend-and-database`, `flutter-static-validation` y `police-android-debug-build` permanecían queued al último sondeo, sin runner asignado y sin steps. No se ejecutaron las validaciones solicitadas.
+- El fallo no puede corregirse editando YAML ni registrando self-hosted runners con la evidencia actual. Se mantiene bloqueado hasta que GitHub asigne runners; no se repite el reintento en bucle. No se atribuye a facturación sin detalle de Actions.
