@@ -95,9 +95,17 @@
 - Validación estática por lectura posterior del archivo y contraste de imports/firmas contra servicios de la rama: PASS. **No ejecutado:** `flutter analyze`, `flutter test` ni build; el entorno no dispone de Flutter/Dart SDK.
 - Commit de código publicado: `3671b0302a4461b9ae446f4a578e23cc84fc9906`.
 
-## Próxima tarea atómica
+## Inspección de EmergencyActiveScreen — bloqueada por autenticación de cierre
 
-Inspeccionar `EmergencyActiveScreen` desde el ZIP y sus contratos transitivos actuales; restaurarla únicamente si sus imports y APIs pueden adaptarse sin reintroducir flujos inseguros. Mantener bloqueado el modal PIN heredado mientras exista el fallback débil `1234`.
+- Revisado el archivo original del ZIP y los servicios actuales de la rama.
+- Dependencias existentes y compatibles a nivel de símbolos: `ConnectivityService`, `StorageService`, `BiometricService`, `HomeController`, `flutter_map`, `geolocator`, `vibration`, `GlassToast` y `PulseMarker`.
+- Dependencia ausente: `SecurityPinModal`. La pantalla original la usa como puerta antes de llamar a `HomeController.deactivateEmergency()`.
+- Hallazgo de seguridad confirmado en la rama: `StorageService.securityCode` conserva el fallback `'1234'`; no existe `SecurityCodeScreen` ni `SecurityPinModal` en la rama.
+- El ZIP fuente tampoco demuestra la migración a seis dígitos: su `SecurityCodeScreen` valida cuatro dígitos y su `SecurityPinModal` acepta cuatro.
+- No se restauró `EmergencyActiveScreen` ni el modal: integrarlos juntos sin resolver primero la política de credenciales dejaría el cierre de emergencia expuesto al fallback débil.
+- **Próxima tarea:** conciliar la configuración segura de contraseña/PIN de seis dígitos (si existe en otra fuente o commit) con `StorageService`, pruebas y flujo de configuración; eliminar el fallback público antes de habilitar la pantalla de cierre.
+
+
 
 ## Hitos para el piloto controlado — 15/01/2027
 
