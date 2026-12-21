@@ -132,3 +132,12 @@
 - Publicar bloques en la rama activa; mantener PRs en borrador y `main` sin cambios hasta autorización.
 - No copiar carpetas completas ni reintroducir versiones antiguas de servicios.
 - No declarar tests, builds, integraciones ni porcentaje completado sin evidencia reproducible.
+
+
+## Conciliación de PIN de seis dígitos — evidencia documental sin implementación recuperable
+
+- Se encontró el informe histórico `docs/FASE5B_AVANCE_COMPONENTE_APP_CIUDADANA.md` (19/12/2026), que declara PIN obligatorio de seis dígitos y migración a `flutter_secure_storage`. Esto confirma que el diseño fue documentado; no confirma que el código esté en la rama actual.
+- La inspección del árbol activo confirma que `pubspec.yaml` no declara `flutter_secure_storage`; `StorageService` sigue usando `SharedPreferences` y devuelve `'1234'` como fallback. No están presentes `SecurityCodeScreen` ni `SecurityPinModal`.
+- Se revisaron las siete ramas disponibles y la paginación completa. No existe una rama de seguridad/PIN adicional. Los archivos modificados en PR #1 y #2 no incluyen el flujo de PIN ni la dependencia de almacenamiento seguro; sus parches de `StorageService` tampoco implementan esa migración.
+- La búsqueda de código del repositorio solo encontró la declaración documental. La fuente ZIP disponible, inspeccionada en la iteración anterior, implementa cuatro dígitos y tampoco demuestra la migración.
+- Decisión de esta iteración: no inventar ni reconstruir a ciegas una API de almacenamiento seguro ni portar el modal de cuatro dígitos. Se conserva el bloqueo hasta recuperar el código real o disponer de una implementación verificable con dependencia, migración y pruebas. No se integra todavía `EmergencyActiveScreen` porque su puerta de cierre depende de ese contrato.
