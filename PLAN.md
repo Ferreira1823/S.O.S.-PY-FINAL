@@ -76,7 +76,19 @@
 - Commit publicado: `adc50a36dfb806493e1a6c56907347aeaa78eab1`.
 - Validación estática de imports y firmas contra archivos vigentes: PASS. **No ejecutado:** `flutter analyze`, `flutter test` ni build Android; el entorno no dispone de Flutter/Dart SDK.
 
+## Iteración completada: historial de alertas y detalle
+
+- Restauradas `history_screen.dart` y `history_detail_screen.dart` en la rama de integración.
+- Corrección de contrato de datos: `EmergencyRepository.createEmergencyRecord` escribe el propietario como `userId`; la consulta del historial ahora filtra por `userId == FirebaseAuth.currentUser.uid`, no por la ruta inexistente `userProfile.uid`.
+- El detalle consulta la subcolección `logs`, muestra fechas/estado/ubicación y mapa cuando existe un `GeoPoint`. Si no existe ubicación, muestra “Ubicación GPS no registrada”; no centra el mapa en coordenadas ficticias 0,0.
+- Se manejan sesión ausente, carga, colección vacía y errores de Firestore.
+- Commits publicados: `4a22008bba8eb47ab4257bffbfa2da0c1788e50a` (historial) y `44a802af48a7a8e5e0b03c6f513636788b8f19a4` (detalle).
+- Validación estática de dependencias/contratos: pendiente de completar con lectura posterior de los archivos publicados. No se ejecutaron `flutter analyze`, `flutter test` ni build; el entorno carece de Flutter/Dart SDK.
+
 ## Próxima tarea atómica
+
+Inspeccionar y restaurar `TrackingSettingsScreen` contra los servicios actuales; verificar permisos, persistencia y estados antes de publicar.
+
 
 Inspeccionar y adaptar `HistoryScreen` y su dependencia `HistoryDetailScreen` solo si los contratos de repositorio/servicios vigentes pueden verificarse; no restaurar el flujo PIN heredado mientras exista el fallback débil `1234`.
 
