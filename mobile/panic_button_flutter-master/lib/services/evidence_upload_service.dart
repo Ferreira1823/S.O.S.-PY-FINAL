@@ -17,9 +17,10 @@ class EvidenceUploadService {
     final ownerUid = evidence['userUid']?.toString();
     final initialUserUid = FirebaseAuth.instance.currentUser?.uid;
     if (!canUploadEvidenceForUser(evidenceOwnerUid: ownerUid, currentUserUid: initialUserUid)) {
+      // No cambiar status/consent: el titular legítimo debe poder recuperar el pendiente al volver a iniciar sesión.
       await _storage.updateEvidenceFileByClientId(
         evidence['clientEvidenceId']?.toString() ?? '',
-        {'status': 'identity_mismatch_blocked'},
+        {'lastUploadBlockReason': 'identity_mismatch', 'lastUploadBlockAt': DateTime.now().toUtc().toIso8601String()},
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -47,7 +48,7 @@ class EvidenceUploadService {
     if (!canUploadEvidenceForUser(evidenceOwnerUid: ownerUid, currentUserUid: currentUser?.uid)) {
       await _storage.updateEvidenceFileByClientId(
         evidence['clientEvidenceId']?.toString() ?? '',
-        {'status': 'identity_changed_during_consent'},
+        {'lastUploadBlockReason': 'identity_changed_during_consent', 'lastUploadBlockAt': DateTime.now().toUtc().toIso8601String()},
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -70,6 +71,10 @@ class EvidenceUploadService {
       if (!canUploadEvidenceForUser(evidenceOwnerUid: ownerUid, currentUserUid: user?.uid)) throw Exception('La sesión ya no corresponde al titular de esta evidencia');
       final token = await user!.getIdToken(true);
       if (token == null || token.isEmpty) throw Exception('No se pudo validar la sesión');
+      // Revalidar después de la operación asíncrona de renovación del token.
+      if (!canUploadEvidenceForUser(evidenceOwnerUid: ownerUid, currentUserUid: FirebaseAuth.instance.currentUser?.uid)) {
+        throw Exception('La sesión cambió durante la validación; la evidencia permanece en el teléfono');
+      }
       final baseUri = Uri.parse(_storage.dashboardUrl);
       if (baseUri.scheme != 'https' && !(baseUri.scheme == 'http' && (baseUri.host == 'localhost' || baseUri.host == '10.0.2.2'))) throw Exception('La carga de evidencias requiere HTTPS');
       final base = _storage.dashboardUrl.replaceAll(RegExp(r'/$'), '');
@@ -113,7 +118,11 @@ class EvidenceUploadService {
 
   static Future<void> promptPending(BuildContext context) async {
     if (_prompting || !context.mounted) return;
-    final pending = _storage.evidenceFiles.where((item) => item['uploadConsent'] == 'ask' || (item['uploadConsent'] == 'granted' && item['status'] == 'upload_failed')).toList();
+    final currentUid = FirebaseAuth.instance.currentUser?.uid;
+    if (currentUid == null || currentUid.isEmpty) return;
+    final pending = _storage.evidenceFiles.where((item) =>
+      canPromptEvidenceForUser(evidence: item, currentUserUid: currentUid)
+    ).toList();
     if (pending.isEmpty) return;
     _prompting = true;
     try { await askAndUpload(context, pending.first); } finally { _prompting = false; }
