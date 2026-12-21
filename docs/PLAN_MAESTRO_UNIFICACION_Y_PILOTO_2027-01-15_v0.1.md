@@ -120,3 +120,14 @@ Integración real 911, CCTV, bases policiales, antecedentes/órdenes, reconocimi
 7. Actualizar esta versión 0.1 a Plan Maestro aprobado solo con matriz requisito→archivo→prueba→evidencia→responsable y gates cerrados.
 
 **Estado:** plan maestro de trabajo en borrador; no es certificación, autorización institucional ni declaración de producción.
+
+
+## 8. Bitácora de ejecución — 21/12/2026
+
+- Se corrigió la ubicación de tres pantallas restauradas: su ubicación canónica es `mobile/panic_button_flutter-master/lib/screens/`. Se eliminaron las copias que inicialmente habían quedado fuera del proyecto Flutter.
+- Se incorporaron en la ruta canónica `evidence_settings_screen.dart`, `about_screen.dart` y `privacy_security_screen.dart`.
+- Se incorporó `login_screen.dart` en la ruta canónica. Integra autenticación mediante `AuthService`, recuperación de contraseña mediante la función ya existente, desbloqueo biométrico de una sesión persistida y navegación a perfil obligatorio o inicio.
+- Se revisaron desde GitHub las APIs existentes usadas por la pantalla: `AuthService.login`, `resumeSessionAfterBiometric`, `sendPasswordResetEmail`, `StorageService.userProfile` y las rutas de `main.dart`.
+- Validación: lectura de archivos y compatibilidad estática de nombres/rutas comprobadas por inspección. Flutter/Dart SDK no está disponible; analyze, tests y build siguen PENDIENTES. No se declara compilación.
+- La rama de trabajo sigue siendo `integration/backend-monitoring-e2e-2026-12-21`; no se modificó `main`, no se fusionó ni desplegó.
+- Próxima tarea atómica: recuperar e incorporar la pantalla de registro en la ruta canónica y verificar su contrato con `AuthService.register`.
