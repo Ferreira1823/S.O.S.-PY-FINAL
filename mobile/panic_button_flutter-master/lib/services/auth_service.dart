@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:local_auth/local_auth.dart';
@@ -13,12 +14,20 @@ class AuthService {
   factory AuthService() => _instance;
   AuthService._internal();
 
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  FirebaseAuth get _auth => FirebaseAuth.instance;
+  FirebaseFirestore get _firestore => FirebaseFirestore.instance;
+
+  bool get _firebaseReady => Firebase.apps.isNotEmpty;
+  void _requireFirebase() {
+    if (!_firebaseReady) {
+      throw StateError('Firebase no está configurado para esta plataforma.');
+    }
+  }
   final LocalAuthentication _localAuth = LocalAuthentication();
   final _storage = StorageService();
 
   Future<UserCredential?> login(String identifier, String password) async {
+    _requireFirebase();
     try {
       var email = identifier;
       if (!identifier.contains('@')) {
@@ -55,6 +64,7 @@ class AuthService {
     required String emergencyPhone,
     required String password,
   }) async {
+    _requireFirebase();
     try {
       final dniQuery = await _firestore.collection('users')
           .where('dni', isEqualTo: ci).limit(1).get();
@@ -98,6 +108,7 @@ class AuthService {
   }
 
   Future<void> syncProfile() async {
+    if (!_firebaseReady) return;
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -116,9 +127,10 @@ class AuthService {
     }
   }
 
-  bool get isLoggedIn => _auth.currentUser != null;
+  bool get isLoggedIn => _firebaseReady && _auth.currentUser != null;
 
   Future<bool> resumeSessionAfterBiometric() async {
+    if (!_firebaseReady) return false;
     if (!await authenticateBiometric()) return false;
     if (_auth.currentUser == null) return false;
     await syncProfile();
@@ -142,7 +154,7 @@ class AuthService {
   }
 
   Future<void> logout() async {
-    await _auth.signOut();
+    if (_firebaseReady) await _auth.signOut();
     await _storage.clearUserData();
   }
 
@@ -166,6 +178,7 @@ class AuthService {
     required String dni,
     required String email,
   }) async {
+    _requireFirebase();
     final cleanCI = dni.replaceAll('.', '').trim();
     final matches = await _firestore.collection('users')
         .where('dni', isEqualTo: cleanCI)
