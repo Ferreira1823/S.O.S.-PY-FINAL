@@ -127,3 +127,13 @@
 
 - Una tarea atómica por iteración: código + prueba/validación mínima + actualización de este plan y `BLOQUEOS.md`.
 - Publicar bloques en la rama activa; mantener PRs en borrador y `main` sin merge/despliegue hasta autorización expresa.
+
+
+## Preparación de agentes especializados — 21/12/2026
+
+- Se añadieron instrucciones persistentes de repositorio en `.github/copilot-instructions.md` con protocolo de iteración, fuentes de verdad, validación y salvaguardas de seguridad.
+- Se definieron seis perfiles compatibles con el formato de agentes personalizados de GitHub Copilot en `.github/agents/*.agent.md`: Flutter Architect, Dart QA Engineer, Firebase Security Engineer, Mobile Security Engineer, Flutter Integration Engineer y Accessibility Auditor.
+- Los perfiles son configuraciones disponibles para clientes compatibles; su presencia en GitHub no inicia agentes autónomos ni concede una suscripción. El uso de Copilot cloud agent depende de la elegibilidad/plan de la cuenta.
+- No se instalaron skills de terceros ni se modificó código de producto en esta iteración. La incorporación de skills oficiales se mantiene como tarea separada.
+- No se ejecutaron tests ni builds: este bloque solo incorpora configuración documental.
+- **Siguiente tarea:** resolver la decisión de compatibilidad Android API 24 ya propuesta para continuar con almacenamiento seguro del PIN; confirmar el minSdk efectivo en el proyecto nativo cuando esté disponible.
