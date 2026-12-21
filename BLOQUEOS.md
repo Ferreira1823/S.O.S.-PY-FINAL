@@ -21,7 +21,7 @@
 
 - **Estado:** ABIERTO — bloquea la integración de `panic_home_screen.dart`.
 - **Fuente:** `panic_button_flutter-master.zip`, SHA-256 verificado `321bef363328dd346e78c6b03fd933692ea2f98108f7311918a92c9b45c96f76`.
-- **Comprobación actual:** `StatusCard` fue restaurado de forma autónoma y ya no depende de la pantalla de permisos ausente. Siguen faltando en la rama:
+- **Comprobación actual:** `StatusCard` fue restaurado de forma autónoma y ya no depende de la pantalla de permisos ausente. Siguen faltando:
   - `lib/screens/emergency_active_screen.dart`
   - `lib/widgets/command_center_drawer.dart`
   - `lib/widgets/security_pin_modal.dart`
@@ -31,13 +31,11 @@
 
 ## B-2026-12-21-04 — Implementación de PIN de seis dígitos no recuperada
 
-- **Estado:** ABIERTO — bloqueo crítico de seguridad; impide integrar `SecurityPinModal` y `EmergencyActiveScreen`.
+- **Estado:** CERRADO COMO BLOQUEO DE RECUPERACIÓN; sustituido por reconstrucción autorizada.
 - **Declaración histórica:** `docs/FASE5B_AVANCE_COMPONENTE_APP_CIUDADANA.md` informa PIN obligatorio de seis dígitos, migración a `flutter_secure_storage` y actualización de PIN heredados.
-- **Auditoría de fuentes:** se inspeccionaron el ZIP Flutter original, `DOC-20261220-WA0021.zip` (SHA-256 `e494314b13767517561d65090e03a114146a8fc09c69e2b0c1243f1cbbb86dfc`), los tres ZIP V4 (SHA-256 documentados en el informe de auditoría), y los ZIP de parche V3/21-12 disponibles en Library. Los ZIP DOC y V4 pasan `ZipFile.testzip()` sin errores.
-- **Resultado del código:** en DOC y los tres V4, `pubspec.yaml` no declara `flutter_secure_storage`; `StorageService` guarda PIN en SharedPreferences y devuelve `1234` por defecto; `SecurityCodeScreen` valida cuatro dígitos; `SecurityPinModal` limita entrada a cuatro. Los hashes de ambos widgets/pantallas y de `pubspec.yaml` coinciden entre DOC y V4. V4 actualiza otros métodos de `StorageService`, pero no implementa PIN de seis dígitos ni secure storage. Los parches V3/21-12 tampoco contienen ese flujo.
-- **GitHub:** rama activa sin dependencia ni pantallas; las búsquedas de código, ramas y PRs no localizaron la implementación alternativa.
-- **Riesgo:** integrar el modal de la fuente recuperada mantiene PIN de cuatro dígitos y fallback público; habilitar cierre SOS con ese contrato es inseguro.
-- **Decisión:** no copiar el código antiguo ni inventar una implementación distinta y presentarla como recuperada. Se detiene esta línea hasta disponer del commit/paquete que realmente contenga el código de seis dígitos y almacenamiento seguro. Si no aparece esa fuente, habrá que aprobar explícitamente una reconstrucción nueva como tarea distinta, con dependencia verificada, migración y pruebas.
+- **Auditoría de fuentes:** se inspeccionaron el ZIP Flutter original, `DOC-20261220-WA0021.zip`, los tres ZIP V4 y los ZIP de parche V3/21-12 disponibles en Library. Los ZIP auditados pasan `ZipFile.testzip()` sin errores.
+- **Resultado del código:** las fuentes disponibles no contienen la migración segura ni el PIN de seis dígitos. `StorageService` guarda el PIN en SharedPreferences y devuelve `1234`; las pantallas antiguas validan cuatro dígitos.
+- **Decisión:** el usuario autorizó explícitamente una reconstrucción nueva. No se presentará como código histórico recuperado.
 
 ## B-2026-12-21-05 — servidor principal del dashboard ausente y fuente ZIP insegura
 
@@ -55,11 +53,18 @@
 - PR #5 permanece abierta en borrador; no fusionar su rama original sin revisar el diff actualizado.
 - Ninguna PR fue fusionada y `main` permanece intacta.
 
-
- 
 ## B-2026-12-21-06 — Validación de seguimiento GPS pendiente de Flutter SDK
 
 - **Estado:** ABIERTO solo para validación de ejecución.
 - **Implementación:** `TrackingSettingsScreen` restaurada y publicada en la rama de integración; sus imports y firmas se contrastaron con `LocationService`, `ConnectivityService`, `HomeController` y dependencias declaradas.
 - **Limitación:** no se puede ejecutar `flutter analyze`, pruebas widget ni build Android/iOS porque el entorno no tiene Flutter/Dart SDK.
 - **Acción requerida:** ejecutar esas validaciones en un runner Flutter antes de considerar el módulo apto para piloto.
+
+## B-2026-12-21-07 — Compatibilidad Android de almacenamiento seguro sin verificar
+
+- **Estado:** ABIERTO — bloquea la incorporación de `flutter_secure_storage` y el cambio de `StorageService`.
+- **Autorización:** el usuario aprobó reconstruir el PIN de seis dígitos y el almacenamiento seguro como implementación nueva.
+- **Comprobaciones:** `pubspec.yaml` fija Dart `^3.11.1` y contiene `flutter_launcher_icons.min_sdk_android: 21`. La ruta `mobile/panic_button_flutter-master/android` no existe en la rama (GitHub responde 404 al consultar ese directorio).
+- **Riesgo:** no está disponible el proyecto Android nativo ni su `minSdk` efectivo. La versión actual de `flutter_secure_storage` tiene requisitos Android que deben conciliarse con el mínimo de dispositivos que S.O.S.PY soportará; cambiar ese mínimo sin conocer la política del producto podría excluir teléfonos.
+- **Decisión:** no añadir una versión del plugin ni modificar el mínimo Android por suposición. Se requiere recuperar/incluir el directorio Android del proyecto Flutter o confirmar el `minSdk` objetivo del producto. No se integran todavía el modal ni la pantalla de emergencia.
+- **Próxima acción al resolver:** elegir una versión del plugin compatible, implementar la migración segura en `StorageService` y añadir pruebas antes de integrar UI.
