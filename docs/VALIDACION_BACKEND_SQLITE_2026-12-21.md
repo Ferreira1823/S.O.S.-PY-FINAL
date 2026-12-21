@@ -9,6 +9,12 @@
 - Los diez scripts SQLite independientes del ZIP: PASS.
 - `python -m unittest discover` encuentra 0 pruebas porque los scripts existentes son ejecutables independientes, no casos `unittest`; no se cuenta como suite.
 
+## Resultado de GitHub Actions
+
+- Ejecución #172 (commit `abb6b27ab02ffbae23961a2540a94f146e6ed7fe`) terminó en `failure`.
+- Los cuatro jobs (`backend-and-database`, validación Flutter y builds policiales Android/iOS) aparecen sin pasos ejecutados (`steps=[]`) y sin logs disponibles.
+- Por tanto el resultado no demuestra fallo de compilación ni permite declarar CI PASS. Se mantiene el bloqueo de asignación de runners ya documentado.
+
 ## Limitaciones que siguen abiertas
 
 - No se pudo completar `npm ci`: la instalación quedó bloqueada/agotó el tiempo del entorno. Por tanto no se declara que `sqlite3` esté instalado.
