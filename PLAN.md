@@ -18,19 +18,28 @@
 - Agregados tests widget para defaults sin datos ficticios y guardado local con consentimiento médico desactivado.
 - Se preservan datos preexistentes del perfil y se evita enviar rutas locales de imagen a Firestore.
 - Commits publicados: `81f28c73df650ded63fd227c8bee31e824e25dfa`, `3135a0dfb1d460103628888637050a595c115ae4`.
-- `PLAN.md` y `BLOQUEOS.md` publicados; última actualización de seguimiento: `369758a66d61dad40a655c2173b976c58d0d086e`.
 - **Validación Flutter:** pendiente. No hay SDK local y no se reporta test/build PASS.
+
+## Iteración completada: StatusCard
+
+- Restaurado `mobile/panic_button_flutter-master/lib/widgets/status_card.dart` como componente autónomo.
+- Adaptado a las APIs vigentes de `PermissionService`, `StorageService` y `ConnectivityService` verificadas en la rama.
+- Eliminada la navegación hacia `PermissionSettingsScreen`, que todavía no existe en la rama y habría dejado un import roto.
+- Añadidas comprobaciones de `mounted` antes de actualizar estado tras operaciones asíncronas.
+- Commit publicado: `da0c81057c57227431fa5d1354b94342194eb9d0`.
+- Validación estructural por lectura posterior del archivo: confirmado que no importa la pantalla ausente, conserva el stream de conectividad y protege actualizaciones asíncronas con `mounted`.
+- **No ejecutado:** `flutter analyze` ni `flutter test`; sigue faltando el SDK.
 
 ## Iteración de inspección: PanicHomeScreen
 
 - Revisado el archivo original `lib/screens/panic_home_screen.dart` (18.475 bytes).
-- No se publicó porque la rama carece de dependencias directas y transitivas importantes: EmergencyActiveScreen, HistoryScreen, StatusCard, CommandCenterDrawer, SecurityPinModal y otras pantallas enlazadas.
+- No se publicó porque la rama carece de dependencias directas y transitivas importantes: EmergencyActiveScreen, HistoryScreen, StatusCard (ahora restaurado), CommandCenterDrawer y SecurityPinModal, además de otras pantallas enlazadas.
 - Copiar únicamente PanicHomeScreen provocaría imports no resueltos. Copiar todos los módulos sin conciliar servicios actuales podría revertir correcciones de seguridad y outbox.
-- Resultado: se registra bloqueo real y no se introducen archivos parciales.
+- Resultado: se mantiene el bloqueo hasta recuperar dependencias compatibles.
 
 ## Próxima tarea atómica
 
-Reconciliar y restaurar el conjunto mínimo de dependencias de la pantalla principal ciudadana. Empezar por inventariar imports, clases y métodos de `emergency_active_screen.dart`, `history_screen.dart`, widgets y servicios requeridos; comparar contra las APIs de la rama. Integrar solo el primer módulo coherente con pruebas/validación mínima.
+Recuperar `SecurityPinModal` solo después de revisar el contrato vigente de almacenamiento/biometría y corregir el PIN predeterminado inseguro heredado (`1234`) sin romper el flujo de autenticación. Añadir validación automatizable; no publicar el modal heredado sin esa corrección.
 
 ## Hitos para el piloto controlado — 15/01/2027
 
@@ -44,7 +53,7 @@ Reconciliar y restaurar el conjunto mínimo de dependencias de la pantalla princ
 ## Bloqueos y puertas de calidad
 
 - Flutter/Dart SDK y runners de CI para `flutter test`, `flutter analyze`, builds Android/iOS.
-- Dependencias faltantes de PanicHomeScreen; ver `BLOQUEOS.md`.
+- Pantallas faltantes de PanicHomeScreen; ver `BLOQUEOS.md`.
 - Configuración Firebase real por plataforma; no inventar credenciales.
 - Conciliar PR #5 con la cabeza actual de PR #2 antes de fusionar.
 - Validar build React/TypeScript, backend Node/SQLite y staging Firebase.
