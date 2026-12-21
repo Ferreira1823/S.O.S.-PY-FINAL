@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'storage_service.dart';
+import 'evidence_owner_policy.dart';
 
 class EvidenceUploadService {
   static final StorageService _storage = StorageService();
@@ -13,6 +14,20 @@ class EvidenceUploadService {
     final mode = evidence['mode']?.toString() ?? 'evidencia';
     final bytes = (evidence['sizeBytes'] as num?)?.toInt() ?? 0;
     final sizeLabel = bytes >= 1024 * 1024 ? '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB' : '${(bytes / 1024).toStringAsFixed(0)} KB';
+    final ownerUid = evidence['userUid']?.toString();
+    final initialUserUid = FirebaseAuth.instance.currentUser?.uid;
+    if (!canUploadEvidenceForUser(evidenceOwnerUid: ownerUid, currentUserUid: initialUserUid)) {
+      await _storage.updateEvidenceFileByClientId(
+        evidence['clientEvidenceId']?.toString() ?? '',
+        {'status': 'identity_mismatch_blocked'},
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Esta evidencia pertenece a otra sesión o no tiene titular verificable. Se conserva en el teléfono y no se enviará.'),
+        ));
+      }
+      return;
+    }
     final alreadyConsented = evidence['uploadConsent'] == 'granted';
     final consent = await showDialog<bool>(
       context: context,
@@ -27,6 +42,20 @@ class EvidenceUploadService {
       ),
     );
     if (consent == null) return;
+    // La cuenta puede cambiar mientras el diálogo está abierto: validar otra vez antes de enviar.
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (!canUploadEvidenceForUser(evidenceOwnerUid: ownerUid, currentUserUid: currentUser?.uid)) {
+      await _storage.updateEvidenceFileByClientId(
+        evidence['clientEvidenceId']?.toString() ?? '',
+        {'status': 'identity_changed_during_consent'},
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('La sesión cambió durante la confirmación. No se envió la evidencia; permanece en el teléfono.'),
+        ));
+      }
+      return;
+    }
     final clientId = evidence['clientEvidenceId']?.toString();
     if (clientId == null || clientId.isEmpty) return;
     if (!consent) {
@@ -38,8 +67,8 @@ class EvidenceUploadService {
       final path = evidence['path']?.toString();
       if (path == null || !await File(path).exists()) throw Exception('El archivo local ya no está disponible');
       final user = FirebaseAuth.instance.currentUser;
-      if (user == null) throw Exception('Iniciá sesión para enviar la evidencia');
-      final token = await user.getIdToken(true);
+      if (!canUploadEvidenceForUser(evidenceOwnerUid: ownerUid, currentUserUid: user?.uid)) throw Exception('La sesión ya no corresponde al titular de esta evidencia');
+      final token = await user!.getIdToken(true);
       if (token == null || token.isEmpty) throw Exception('No se pudo validar la sesión');
       final baseUri = Uri.parse(_storage.dashboardUrl);
       if (baseUri.scheme != 'https' && !(baseUri.scheme == 'http' && (baseUri.host == 'localhost' || baseUri.host == '10.0.2.2'))) throw Exception('La carga de evidencias requiere HTTPS');
