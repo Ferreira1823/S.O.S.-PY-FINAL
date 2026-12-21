@@ -58,6 +58,9 @@ class EmergencyRepository {
       await _firestore.collection('emergency_history').doc(emergencyId).update(updateData);
     } catch (e) {
       print('❌ [EmergencyRepository] Error actualizando estado: $e');
+      // No ocultar fallos de persistencia: la capa de aplicación debe poder
+      // informar que el cambio de estado no quedó confirmado en Firestore.
+      rethrow;
     }
   }
 
