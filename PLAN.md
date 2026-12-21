@@ -4,7 +4,7 @@
 **Objetivo de referencia:** piloto controlado el 15/01/2027 (no equivale a declarar el sistema 100 % terminado).  
 **Repositorio:** `Ferreira1823/S.O.S.-PY-FINAL`  
 **Rama activa:** `integration/backend-monitoring-e2e-2026-12-21`  
-**PR #2:** borrador, sin merge. **PR #5:** borrador separado, pendiente de conciliación.
+**PR #1 → PR #2:** secuencia de integración (44 + 60 commits); ambas siguen en borrador, sin merge. **PR #3/#4:** documentación/auditoría aisladas. **PR #5:** cambio de titularidad conciliado en la rama activa; PR original sigue en borrador y su diff debe revisarse para cierre/supersesión.
 
 ## Estado confirmado
 
@@ -37,9 +37,27 @@
 - Copiar únicamente PanicHomeScreen provocaría imports no resueltos. Copiar todos los módulos sin conciliar servicios actuales podría revertir correcciones de seguridad y outbox.
 - Resultado: se mantiene el bloqueo hasta recuperar dependencias compatibles.
 
+## Iteración completada: reintento de evidencias por titular (conciliación PR #5)
+
+- Se integró en la rama activa la corrección de PR #5; no se fusionó la PR ni se tocó `main`.
+- `canPromptEvidenceForUser` limita la cola de pendientes al UID propietario y solo muestra consentimientos pendientes o reintentos fallidos.
+- Los bloqueos por cambio de cuenta conservan el consentimiento/estado previo y registran el motivo/fecha, evitando que otra cuenta consuma el turno.
+- Se revalida el UID después de renovar el Firebase ID token.
+- Se ampliaron pruebas para titular correcto/incorrecto, reintento consentido y estados rechazado/subido.
+- Commits publicados: `50c31dcbe3a803e02d70bac2a4a65736cb81ebee`, `6d8956d2d7333b707e0766357c17c319ac9adbd3`, `9e72766b5dbca16a1b9412a4d2f16b7f96863ac6`.
+- **Validación Flutter:** pendiente por falta de SDK; no se declara PASS.
+
+## Conciliación de ramas confirmada
+
+- PR #1 (`integration/unification-audit-2026-12-20`) desciende de `integration/source-import-2026-12-19` por 44 commits.
+- PR #2 (`integration/backend-monitoring-e2e-2026-12-21`) desciende de la cabeza de PR #1 por 60 commits.
+- PR #3 y #4 agregan un documento cada una; no duplican código de aplicación.
+- PR #5 comparte tres archivos de evidencias con la línea de integración; su corrección se aplicó sobre la cabeza actual. La PR original permanece abierta en borrador y no debe fusionarse a ciegas.
+- No se fusionó ninguna PR ni se modificó `main`.
+
 ## Próxima tarea atómica
 
-Recuperar `SecurityPinModal` solo después de revisar el contrato vigente de almacenamiento/biometría y corregir el PIN predeterminado inseguro heredado (`1234`) sin romper el flujo de autenticación. Añadir validación automatizable; no publicar el modal heredado sin esa corrección.
+Completar la conciliación funcional de la app ciudadana: revisar el contrato de `PanicHomeScreen` y sus dependencias faltantes contra los servicios actuales; no restaurar el modal PIN heredado mientras `StorageService.securityCode` conserve el fallback débil `1234`. La siguiente unidad debe ser una pantalla/dependencia con imports y APIs verificables, más prueba mínima.
 
 ## Hitos para el piloto controlado — 15/01/2027
 
