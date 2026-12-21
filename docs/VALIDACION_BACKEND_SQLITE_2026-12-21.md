@@ -1,0 +1,22 @@
+# Validación backend y límites de evidencia — 21/12/2026
+
+## Resultados reproducidos localmente sobre el ZIP recuperado con el parche V3 aplicado
+
+- `node --check server.js`: PASS.
+- `node --check database.js`: PASS.
+- `node --test tests/*.test.js`: 19/19 PASS.
+- `python3 tests/evidence_limits_concurrency_sqlite_test.py`: PASS.
+- Los diez scripts SQLite independientes del ZIP: PASS.
+- `python -m unittest discover` encuentra 0 pruebas porque los scripts existentes son ejecutables independientes, no casos `unittest`; no se cuenta como suite.
+
+## Limitaciones que siguen abiertas
+
+- No se pudo completar `npm ci`: la instalación quedó bloqueada/agotó el tiempo del entorno. Por tanto no se declara que `sqlite3` esté instalado.
+- La prueba Python verifica semántica de bloqueo `BEGIN IMMEDIATE`, cuota e inserción atómica a nivel SQLite; no invoca el método Node `createEmergencyEvidenceRecordWithinLimits`.
+- Pendiente: integración Node + paquete `sqlite3` real, dos conexiones concurrentes, rollback y colisión idempotente.
+- Pendiente: smoke HTTP, Socket.IO, Firebase de staging, build React/TypeScript y pruebas Flutter.
+- La rama de integración no debe fusionarse ni habilitarse para emergencias reales hasta cerrar estos bloqueos.
+
+## Guardarraíl añadido
+
+`scripts/verify-backend-acceptance.sh` detiene la verificación con NO-GO si `server.js` o `database.js` no existen en la rama. Esto evita que una suite de políticas aisladas se confunda con un backend integrado.
