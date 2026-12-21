@@ -102,7 +102,7 @@
 - El usuario autorizó explícitamente reconstruir el flujo de PIN de seis dígitos y almacenamiento seguro como implementación nueva, no como recuperación del código histórico.
 - Primera tarea atómica: definir e implementar el contrato de almacenamiento seguro y migración en `StorageService`, con pruebas; las pantallas quedan para iteraciones posteriores.
 - Inspección de rama: `pubspec.yaml` declara Dart `^3.11.1` y `flutter_launcher_icons.min_sdk_android: 21`; la carpeta Android nativa no está presente en el repositorio (la consulta de `mobile/panic_button_flutter-master/android` devuelve 404).
-- Bloqueo actual: no se puede confirmar el `minSdk` efectivo ni el soporte Android requerido por la versión compatible de `flutter_secure_storage`. No se añade la dependencia ni se cambia el mínimo de Android sin ese dato. Ver B-2026-12-21-07.
+- Bloqueo actual: no se puede confirmar el `minSdk` efectivo ni el mínimo de Android que el producto debe soportar. La documentación/changelog oficial consultados indican que `flutter_secure_storage` 10.x requiere API 23 y 11.x requiere API 24; por tanto ninguna de esas líneas conserva API 21. El SDK Flutter moderno también elevó su mínimo Android a API 24. No se añade la dependencia ni se cambia el mínimo de Android sin decisión explícita sobre compatibilidad de dispositivos. Ver B-2026-12-21-07.
 - Política propuesta pendiente de validar mediante código/pruebas: no habrá PIN predeterminado; solo se aceptarán seis dígitos para un PIN nuevo; el PIN heredado se migrará al almacén seguro sin habilitarlo como credencial válida de cierre hasta que el usuario lo actualice. No borrar el valor heredado antes de confirmar la escritura segura.
 
 ## Hitos para el piloto controlado — 15/01/2027
