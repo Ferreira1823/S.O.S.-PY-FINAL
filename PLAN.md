@@ -55,7 +55,20 @@
 - PR #5 comparte tres archivos de evidencias con la línea de integración; su corrección se aplicó sobre la cabeza actual. La PR original permanece abierta en borrador y no debe fusionarse a ciegas.
 - No se fusionó ninguna PR ni se modificó `main`.
 
+
+## Iteración completada: pantalla de permisos del dispositivo
+
+- Restaurada `mobile/panic_button_flutter-master/lib/screens/permission_settings_screen.dart` desde el ZIP y adaptada al contrato actual de `PermissionService` y `ConfigService`.
+- La pantalla consulta y permite solicitar ubicación y notificaciones; en Android muestra además exclusión de optimización de batería y acceso de accesibilidad para botones físicos.
+- Se retiraron acciones heredadas no soportadas por los servicios actuales (solicitud de SMS y permiso de superposición); no se inventaron métodos ni se añadieron dependencias.
+- Se corrigió el guardado de conectividad Firebase para esperar la operación asíncrona y evitar actualizaciones de estado tras desmontar el widget.
+- Validación estática posterior a la publicación: imports y llamadas comprobados contra los servicios vigentes; no quedan referencias a los métodos heredados no disponibles.
+- Commit publicado: `69ed326b6686987137189ac8612057f6c7e4974e`.
+- **Pendiente:** `flutter analyze`, pruebas widget y build Android; Flutter/Dart SDK no está instalado en el entorno de ejecución, por lo que no se declaran PASS.
+
 ## Próxima tarea atómica
+
+Restaurar la siguiente pantalla faltante que no dependa del flujo PIN inseguro; inspeccionar primero `ContactsScreen` y sus servicios/paquetes actuales, luego adaptar y validar una unidad.
 
 Completar la conciliación funcional de la app ciudadana: revisar el contrato de `PanicHomeScreen` y sus dependencias faltantes contra los servicios actuales; no restaurar el modal PIN heredado mientras `StorageService.securityCode` conserve el fallback débil `1234`. La siguiente unidad debe ser una pantalla/dependencia con imports y APIs verificables, más prueba mínima.
 
