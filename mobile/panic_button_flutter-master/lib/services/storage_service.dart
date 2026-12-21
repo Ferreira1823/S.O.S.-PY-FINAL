@@ -115,8 +115,15 @@ class StorageService {
     }
   }
 
-  Future<void> savePendingCriticalMessages(List<Map<String, dynamic>> messages) async {
-    await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+  Future<void> savePendingCriticalMessages(List<Map<String, dynamic>> messages) {
+    // La sustitución completa también debe compartir la cola de serialización:
+    // de lo contrario puede pisar un enqueue/ACK que ocurra simultáneamente.
+    return _serializePendingMessageMutation(() async {
+      final snapshot = messages
+          .map((message) => Map<String, dynamic>.from(message))
+          .toList(growable: false);
+      await _prefs.setString(_keyPendingMessages, jsonEncode(snapshot));
+    });
   }
 
   Future<void> _serializePendingMessageMutation(Future<void> Function() action) {
