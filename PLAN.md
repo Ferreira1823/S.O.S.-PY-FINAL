@@ -100,10 +100,10 @@
 ## Reconstrucción de PIN autorizada — 21/12/2026
 
 - El usuario autorizó explícitamente reconstruir el flujo de PIN de seis dígitos y almacenamiento seguro como implementación nueva, no como recuperación del código histórico.
-- Primera tarea atómica: definir e implementar el contrato de almacenamiento seguro y migración en `StorageService`, con pruebas; las pantallas quedan para iteraciones posteriores.
+- Tarea atómica en curso: almacenamiento seguro y migración del PIN en StorageService, con pruebas unitarias; las pantallas quedan para iteraciones posteriores.
 - Inspección de rama: `pubspec.yaml` declara Dart `^3.11.1` y `flutter_launcher_icons.min_sdk_android: 21`; la carpeta Android nativa no está presente en el repositorio (la consulta de `mobile/panic_button_flutter-master/android` devuelve 404).
-- Bloqueo actual: no se puede confirmar el `minSdk` efectivo ni el mínimo de Android que el producto debe soportar. La documentación/changelog oficial consultados indican que `flutter_secure_storage` 10.x requiere API 23 y 11.x requiere API 24; por tanto ninguna de esas líneas conserva API 21. El SDK Flutter moderno también elevó su mínimo Android a API 24. No se añade la dependencia ni se cambia el mínimo de Android sin decisión explícita sobre compatibilidad de dispositivos. Ver B-2026-12-21-07.
-- Política propuesta pendiente de validar mediante código/pruebas: no habrá PIN predeterminado; solo se aceptarán seis dígitos para un PIN nuevo; el PIN heredado se migrará al almacén seguro sin habilitarlo como credencial válida de cierre hasta que el usuario lo actualice. No borrar el valor heredado antes de confirmar la escritura segura.
+- Decisión de producto: el usuario aprobó Android API 24 como mínimo. Se selecciona flutter_secure_storage 11.2.0 (requiere API 24). El minSdk efectivo sigue sin poder verificarse ni fijarse porque el proyecto Android nativo no está versionado en esta rama; ver B-2026-12-21-07.
+- Política implementada en StorageService: no hay PIN predeterminado; solo se acepta un PIN nuevo de seis dígitos; el PIN heredado se migra a una clave segura separada y no se devuelve como PIN válido. La copia en texto plano se elimina únicamente después de verificar la escritura segura. La prueba de migración fallida conserva el valor heredado.
 
 ## Hitos para el piloto controlado — 15/01/2027
 
@@ -137,3 +137,14 @@
 - No se instalaron skills de terceros ni se modificó código de producto en esta iteración. La incorporación de skills oficiales se mantiene como tarea separada.
 - No se ejecutaron tests ni builds: este bloque solo incorpora configuración documental.
 - **Siguiente tarea:** resolver la decisión de compatibilidad Android API 24 ya propuesta para continuar con almacenamiento seguro del PIN; confirmar el minSdk efectivo en el proyecto nativo cuando esté disponible.
+
+
+## Iteración implementada: almacenamiento seguro del PIN — 21/12/2026
+
+- Añadida la dependencia flutter_secure_storage: ^11.2.0 (línea 11: Android API 24 mínimo).
+- StorageService guarda PIN nuevo solo en almacenamiento seguro, exige seis dígitos y verifica lectura posterior a la escritura.
+- La migración coloca el PIN antiguo en una clave segura separada; no lo expone como PIN de cierre. La copia en texto plano se elimina únicamente tras confirmar el valor migrado.
+- Se añadió prueba unitaria con adaptador falso para ausencia de PIN por defecto, migración, fallo de migración, validación de seis dígitos y reemplazo del PIN heredado.
+- No se cambió main ni se integraron pantallas en esta tarea.
+- Validación: revisión estructural del diff; flutter test/flutter analyze no ejecutables en este entorno por ausencia del SDK. No se declara PASS de ejecución.
+- Pendiente: flutter pub get y ejecutar flutter test test/services/storage_service_pin_test.dart, flutter analyze y build Android en runner con Flutter; verificar/fijar minSdk = 24 cuando se incorpore el proyecto Android nativo.
