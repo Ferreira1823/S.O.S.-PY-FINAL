@@ -89,3 +89,11 @@
 - Se consultó el estado público de GitHub: no figura incidente de Actions para el 21/12/2026. Esto no descarta un problema específico de cuenta/repositorio.
 - Se reintentaron los jobs fallidos del run #334. En attempt 2, `police-ios-no-codesign-build` volvió a terminar en failure con `runner_id=0` y cero steps; `backend-and-database`, `flutter-static-validation` y `police-android-debug-build` permanecían queued al último sondeo, sin runner asignado y sin steps. No se ejecutaron las validaciones solicitadas.
 - El fallo no puede corregirse editando YAML ni registrando self-hosted runners con la evidencia actual. Se mantiene bloqueado hasta que GitHub asigne runners; no se repite el reintento en bucle. No se atribuye a facturación sin detalle de Actions.
+
+
+### Seguimiento de runners — workflow #335 (21/12/2026)
+
+- Se consultaron los cuatro jobs del run #335 (commit `cd2d41c2e70be293d28f1bb505459221057367f3`). Todos terminaron `failure`, con `runner_id=0` y `steps=[]`: `backend-and-database`, `flutter-static-validation`, `police-android-debug-build` y `police-ios-no-codesign-build`.
+- La página oficial GitHub Status informa Actions operativo y no registra incidente el 21/12/2026. Esto descarta un incidente general publicado, pero no descarta restricciones específicas de cuenta/repositorio ni un fallo de aprovisionamiento no publicado.
+- No hay logs de ejecución ni steps porque los jobs no llegaron a iniciar en un runner. No existe evidencia técnica para atribuir la causa a YAML, código Flutter, cuota o permisos de workflow.
+- Se detiene el diagnóstico automatizado aquí: no repetir reintentos sin un cambio observable ni registrar runners propios. Para continuar con la causa raíz se necesita información administrativa de Actions/usage o respuesta de soporte GitHub sobre jobs fallidos antes de iniciar. Validaciones de PIN, analyze y backend permanecen sin ejecutar.
