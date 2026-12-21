@@ -175,3 +175,12 @@
 - No se cambia el workflow ni se añaden runners self-hosted: el pipeline usa runners GitHub-hosted y no hay evidencia de error en los pasos de ejecución porque no hubo pasos.
 - Se mantiene bloqueada la puerta de calidad: cinco pruebas PIN, `flutter analyze` y backend/database no ejecutados. No avanzar al scaffold APK ciudadano hasta validar StorageService y obtener una ejecución CI real.
 - Próximo requisito para resolver la causa raíz: obtener detalle de límites/restricciones de Actions de la cuenta o confirmación de GitHub Support; no realizar reintentos ciegos.
+
+
+## Bloqueo persistente de aprovisionamiento — workflows #338–#340 (21/12/2026)
+
+- Se verificaron los cuatro jobs de cada uno de los runs #338, #339 y #340: todos `failure`, `runner_id=0`, `steps=[]`. Ningún comando de validación llegó a ejecutarse.
+- La página oficial GitHub Status reporta Actions operativo y ningún incidente para el 21/12/2026. No descarta un problema de cuenta, límites o aprovisionamiento específico del repositorio.
+- Las herramientas disponibles no tienen permisos para administrar billing/limits o abrir tickets de GitHub Support. No se cambia YAML ni se repiten reintentos ciegos.
+- Bloqueo externo: el propietario debe pedir a GitHub Support que investigue los runs #338–#340 y la asignación de GitHub-hosted runners `ubuntu-latest`/`macos-latest` con `runner_id=0` y cero steps. No compartir secretos ni tokens.
+- Calidad: cinco tests PIN, `flutter analyze`, backend/database y build siguen SIN EJECUTAR. Mantener el scaffold Android ciudadano detrás de esta puerta de validación.
