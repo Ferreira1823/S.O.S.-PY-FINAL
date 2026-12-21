@@ -142,3 +142,12 @@ Integración real 911, CCTV, bases policiales, antecedentes/órdenes, reconocimi
 - Límite real: Flutter/Dart SDK no está disponible en este entorno; no se ejecutó `dart format`, `flutter analyze`, pruebas ni build. La validación estática no equivale a compilación ni a prueba de Firebase. La consulta externa de CI depende del servicio de terceros y no fue probada en vivo.
 - No se modificó `main`, no se fusionó ni desplegó. La rama de trabajo continúa `integration/backend-monitoring-e2e-2026-12-21`.
 - Próxima tarea atómica: recuperar la pantalla de perfil ciudadano y verificar su constructor/contrato con el flujo de registro y el login antes de integrarla.
+
+
+### Perfil ciudadano — bloqueo registrado 21/12/2026
+
+- Se verificó el contrato de autenticación y la pantalla de registro ya integrada. El login navega a `ProfileScreen(isMandatory: true)` cuando no existe perfil local.
+- La pantalla `mobile/panic_button_flutter-master/lib/screens/profile_screen.dart` no está presente en la rama de trabajo ni en las ramas históricas consultadas. La copia V4 referida en el inventario no está disponible en el sistema de archivos de esta sesión.
+- Se registró el bloqueo B-2026-12-21-01 en `BLOQUEOS.md`. No se creó una pantalla sustituta ni se inventaron APIs: se requiere recuperar el archivo original/ZIP o identificar una rama/commit que lo contenga.
+- No se modificó `main`, no se fusionó ni desplegó. La tarea queda detenida hasta recuperar la fuente.
+- El avance global verificable se mantiene conservadoramente en 45%; no se aumenta por cambios estáticos sin analyze/build ni pruebas en dispositivos.
