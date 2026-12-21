@@ -105,3 +105,13 @@
 - GitHub Status muestra Actions como operativo y sin incidentes reportados el 21/12/2026: https://www.githubstatus.com/. Esto no excluye límites, políticas o fallos de aprovisionamiento específicos de la cuenta.
 - El conector disponible permite leer/reintentar jobs, pero no administrar cuotas/billing, políticas administrativas ni abrir un caso de soporte en nombre del propietario. No hay base para alterar el workflow o afirmar que el runner quedó reparado.
 - **Bloqueo para el propietario:** abrir un caso en GitHub Support (https://support.github.com/contact) con repositorio privado `Ferreira1823/S.O.S.-PY-FINAL`, workflow `S.O.S.PY verification`, runs #338–#340, y solicitar investigación de jobs que fallan al aprovisionar GitHub-hosted runners (`runner_id=0`, `steps=[]`) pese a usar labels estándar `ubuntu-latest`/`macos-latest` y tener Actions habilitado. No compartir tokens ni secretos. Adjuntar captura de Actions General y detalle de Actions usage/limits si soporte lo solicita.
+
+
+### Nueva evidencia reproducible — runs #342 y #343 (21/12/2026)
+
+- Consulta directa a GitHub REST sobre runs #342 (ID `50904013367`, push) y #343 (ID `50904016686`, pull_request), ambos en el commit `f483c7b5671cdda0139b4edf6a224c062987ab9d`.
+- Los ocho jobs terminaron `failure` sin asignación de runner: `runner_id=0`, `runner_name=""`, `steps=[]`. Se solicitaron únicamente labels estándar `ubuntu-latest` y `macos-latest`.
+- Los logs consultados para los cuatro jobs del run #343 respondieron 404 `BlobNotFound`; no hay logs de pasos que permitan diagnosticar una excepción de Flutter, Node, Gradle o Xcode.
+- La falla se produce antes de ejecutar comandos. Por lo tanto, no hay evidencia de que modificar el código, las dependencias o el YAML vaya a corregir el problema; tampoco hay endpoint/permisos disponibles en la conexión actual para cambiar límites de Actions o reparar el aprovisionamiento del lado de GitHub.
+- **Estado:** B-2026-12-21-08 continúa ABIERTO. No repetir runs por commits documentales ni hacer reruns sin cambio observable. No contratar ni registrar runners propios como supuesto arreglo.
+- **Validaciones aún pendientes:** cinco pruebas PIN, `flutter analyze`, backend/database y builds. Todas siguen SIN EJECUTAR.
