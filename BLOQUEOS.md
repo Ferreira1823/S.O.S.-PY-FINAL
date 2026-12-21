@@ -19,15 +19,20 @@
 
 ## B-2026-12-21-03 — Dependencias de PanicHomeScreen ausentes en la rama de integración
 
-- **Estado:** ABIERTO — bloquea la integración segura de `panic_home_screen.dart`.
+- **Estado:** ABIERTO — bloquea la integración de `panic_home_screen.dart`.
 - **Fuente:** `panic_button_flutter-master.zip`, SHA-256 verificado `321bef363328dd346e78c6b03fd933692ea2f98108f7311918a92c9b45c96f76`.
-- **Comprobación:** la pantalla original importa módulos que no existen en la rama actual. GitHub respondió NOT_FOUND para:
+- **Comprobación actual:** `StatusCard` fue restaurado de forma autónoma y ya no depende de la pantalla de permisos ausente. Siguen faltando en la rama:
   - `lib/screens/emergency_active_screen.dart`
   - `lib/screens/history_screen.dart`
-  - `lib/widgets/status_card.dart`
   - `lib/widgets/command_center_drawer.dart`
   - `lib/widgets/security_pin_modal.dart`
-- **Dependencias transitivas también ausentes:** `history_detail_screen.dart`, `contacts_screen.dart`, `tracking_settings_screen.dart`, `settings_screen.dart`, `permission_settings_screen.dart`.
-- **Riesgo:** publicar únicamente `panic_home_screen.dart` dejaría imports rotos; copiar todas las versiones del ZIP sin conciliar los contratos de servicios podría revertir correcciones recientes de seguridad/outbox.
-- **Decisión:** NO publicar una pantalla parcial ni copiar carpetas completas. Primero reconciliar cada dependencia con los servicios actuales y restaurar el conjunto mínimo coherente, con pruebas.
-- **Próximo paso:** mapear los imports/APIs de las dependencias del ZIP contra la rama y recuperar en una iteración el primer módulo dependiente que pueda compilarse de forma aislada.
+  - `lib/screens/permission_settings_screen.dart` y otras pantallas transitivas.
+- **Riesgo:** publicar únicamente PanicHomeScreen dejaría imports no resueltos; copiar versiones antiguas sin conciliar servicios podría revertir correcciones de seguridad/outbox.
+- **Decisión:** restaurar dependencias de una en una, verificando contratos actuales. No copiar carpetas completas.
+
+## B-2026-12-21-04 — PIN de seguridad heredado con valor predeterminado débil
+
+- **Estado:** ABIERTO — bloquea la restauración directa de `SecurityPinModal`.
+- **Comprobación en ZIP:** el modal compara el PIN ingresado con `StorageService.securityCode`; el servicio heredado usa `1234` como valor predeterminado si no hay PIN configurado.
+- **Riesgo:** una instalación sin PIN configurado podría permitir desactivar la emergencia con un código público y predecible.
+- **Acción requerida:** definir un flujo seguro de configuración/recuperación de PIN y evitar fallback débil antes de integrar el modal.
