@@ -1,0 +1,33 @@
+--- a/mobile/police_response_app/lib/main.dart
++++ b/mobile/police_response_app/lib/main.dart
+@@
+-Future<void> main() async {
++bool _firebaseReady = false;
++
++Future<void> main() async {
+   WidgetsFlutterBinding.ensureInitialized();
+-  await Firebase.initializeApp();
+-  await PoliceBackgroundTracking.initialize();
++  try {
++    await Firebase.initializeApp();
++    _firebaseReady = true;
++  } catch (error, stackTrace) {
++    // Permite mostrar un error de configuración legible; nunca habilita acceso sin Firebase.
++    debugPrint('Firebase no está configurado para S.O.S.PY Policía: $error\n$stackTrace');
++  }
++  try {
++    await PoliceBackgroundTracking.initialize();
++  } catch (error, stackTrace) {
++    debugPrint('No se pudo inicializar el servicio de patrullaje: $error\n$stackTrace');
++  }
+   runApp(const PoliceApp());
+ }
+@@
+   Future<void> login() async {
++    if (!_firebaseReady) {
++      setState(() => error = 'Firebase institucional no está configurado. La autenticación policial permanece bloqueada hasta instalar la configuración oficial.');
++      return;
++    }
+@@
+-@override Widget build(BuildContext context){final hasSession=FirebaseAuth.instance.currentUser!=null;return Scaffold
++@override Widget build(BuildContext context){final hasSession=_firebaseReady && FirebaseAuth.instance.currentUser!=null;return Scaffold
