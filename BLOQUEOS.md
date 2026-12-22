@@ -167,3 +167,15 @@
 - **Decisión:** no reintroducir `dashboardToken` como secreto estático en el móvil; no crear un servidor nuevo a partir de suposiciones; no habilitar bypass de autenticación sin handler protegido.
 - **Dato necesario:** fuente maestra del backend ejecutable compatible con la base de datos y sus rutas/handlers, para revisión e incorporación selectiva. No incluir `.env`, credenciales de servicio, tokens, bases con datos reales ni evidencias privadas.
 - **Validación pendiente:** tests de verificación token válido/ausente/revocado, handshake Socket.IO, UID ajeno, resolución de rol, permisos por mensaje y rutas HTTP; pruebas integradas con Firebase de staging.
+
+
+## B-2026-12-21-11 — Fuente maestra Dashboard recuperada, pero backend heredado sin autenticación
+
+- **Estado:** ABIERTO — bloquea la integración directa del backend histórico.
+- **Fuente recuperada:** `emergency-dashboard-master.zip` ya estaba en Library y fue inspeccionado. Incluye `server.js`, `database.js`, frontend React, manifiesto/lockfile y pruebas; por estructura es la fuente ejecutable completa candidata del Dashboard.
+- **Defectos comprobados en el entrypoint heredado:** los namespaces Socket.IO `/mobile` y `/dashboard` aceptan conexiones sin autenticación; no se encontró Firebase/JWT/validación de token en handshake; CORS global permite `*`; rutas REST inspeccionadas no muestran middleware de autenticación.
+- **Incompatibilidad:** Flutter actual envía `auth.firebaseIdToken` al namespace `/mobile`; el servidor heredado no verifica ese campo ni conecta con `mobile_auth.js`/RBAC actuales. Copiarlo sin cambios reabriría acceso no autenticado.
+- **Riesgo de datos:** el ZIP incluye `emergencies.db`. No se inspeccionaron sus registros ni se copiará al repositorio; podría contener datos personales/operativos. El README además expone credenciales de demostración `admin/admin123`, que no deben reutilizarse.
+- **Decisión:** no importar el ZIP entero ni reemplazar las políticas de seguridad actuales. Integrar selectivamente el servidor y esquema tras mapear handlers, rutas y eventos; añadir pruebas de token ausente/válido/revocado, UID no confiable, roles/permisos y acceso HTTP. Restringir CORS y retirar credenciales de demostración.
+- **Validación:** inspección estática de ZIP. No se ejecutaron tests, build ni servidor.
+- **Dato necesario para cerrar:** completar el mapa de todos los handlers Socket.IO y rutas HTTP, identificar la fuente confiable de roles en el esquema de base de datos y definir migración sin importar la base de datos incluida.
