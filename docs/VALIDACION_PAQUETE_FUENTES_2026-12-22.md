@@ -1,7 +1,6 @@
 # S.O.S.PY FINAL — Validación reproducida del paquete de fuentes
 **Fecha:** 22 de diciembre de 2026  
 **Repositorio:** `Ferreira1823/S.O.S.-PY-FINAL`  
-**Rama de este registro:** `audit/validation-2026-12-22`  
 **Paquete examinado:** `SOSPY_FUENTES_VALIDACION_BACKEND_2026-12-20.zip`
 
 ## 1. Integridad y contenido
