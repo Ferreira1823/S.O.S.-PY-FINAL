@@ -348,3 +348,5 @@
 - Se disparó un workflow mínimo en la rama `integration/runner-health-smoke-2026-12-22`, con `runs-on: ubuntu-latest` y sin instalación de Flutter ni dependencias del proyecto.
 - Run ID `51145513164`, estado observado inicialmente `queued`; aún no hay evidencia de runner asignado ni pasos ejecutados.
 - La causa de las fallas anteriores sigue sin determinarse: cuota/minutos, límite de gasto, política de Actions o disponibilidad. No se atribuye todavía a ninguna de ellas.
+
+- **Resultado del smoke test 22/12:** run `51145513164` y job `157952048532` finalizaron en `failure`; `steps=null`, `logs_url=null`; descarga de logs `404 BlobNotFound`. Incluso el job mínimo `ubuntu-latest` no produjo evidencia de ejecución. Se mantiene bloqueado por causa externa no identificada; falta comprobar facturación/políticas/estado de Actions desde configuración del propietario. No atribuirlo a Flutter ni al código de la aplicación.
