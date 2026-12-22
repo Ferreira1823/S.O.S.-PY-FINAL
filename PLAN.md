@@ -310,3 +310,14 @@
 - Entorno de validación: Node v22.16.0 disponible; módulos `socket.io`, `socket.io-client`, `express`, `cors` y `sqlite3` no están instalados/resolubles. No se pudo ejecutar un handshake real.
 - **Resultado:** no se publicó un `server.js` inseguro ni se simuló un PASS. Se mantiene el middleware aislado ya probado y se documenta el bloqueo para adaptar el servidor con cobertura de todas las superficies expuestas.
 - **Próxima tarea:** fijar el contrato de autenticación del namespace `/dashboard` y de los 10 endpoints HTTP (roles/fuente confiable y política CORS); luego adaptar el servidor y ejecutar handshake real con dependencias instaladas en entorno reproducible.
+
+
+## Contrato inicial de roles Firebase Custom Claims — 22/12/2026
+
+- El usuario autorizó usar Firebase Custom Claims como autoridad institucional de roles para Dashboard.
+- Añadido `firebase_role.js`: únicamente acepta el claim firmado `role` con uno de estos valores exactos: `admin`, `supervisor`, `operator`, `viewer`. Valores ausentes/desconocidos producen `null`; no hay fallback a datos del cliente.
+- `mobile_auth.js` ahora expone el rol allowlisted únicamente después de `verifyIdToken(token, true)`; se conserva la comprobación de revocación. El UID sigue derivándose del token verificado.
+- Se amplió `tests/mobile_auth.test.js` para validar el rol autorizado y rechazar claims desconocidos. También se corrigió un import faltante de `createFirebaseTokenVerifier` en esa prueba.
+- Validación ejecutada en Node: `node --check` de los dos módulos y prueba aislada del contrato de claim/verifyIdToken con auth inyectada: PASS. No se ejecutó la suite completa del Dashboard ni un servidor integrado.
+- **Alcance:** esto establece la fuente de rol; todavía no aplica autenticación a `/dashboard`, HTTP ni CORS. No se afirma que esos recursos estén protegidos.
+- **Siguiente tarea atómica:** implementar y probar middleware reutilizable de autenticación HTTP/Socket.IO para Dashboard que exija token Firebase verificado y rol allowlisted; denegar rol ausente/desconocido.
