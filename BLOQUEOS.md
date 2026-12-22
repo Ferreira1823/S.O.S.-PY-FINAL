@@ -273,3 +273,16 @@
 - **Corregido ahora:** el patrón usa `\S+`; commit `e09e5fe6ab7d77e61be860586bafa6af7833b010`.
 - **Validación:** prueba directa del patrón con token válido iniciado en `s`, token corto y token con sufijo: PASS. La suite completa del middleware no se ejecutó.
 - Este defecto del parser queda corregido; permanece abierto el bloqueo de integrar autenticación/RBAC/CORS en el entrypoint ejecutable.
+
+
+## B-2026-12-22-15 — Falta propiedad por UID para mutaciones móviles
+
+- **Estado:** ABIERTO — bloquea publicar/habilitar el servidor integrado.
+- **Fuente:** `emergency-dashboard-master/database.js` del ZIP maestro, recuperado desde Library.
+- **Hecho comprobado:** la tabla `emergencies` no declara `owner_uid`; `createEmergency()` no persiste UID; `parseEmergencyFromDB()` no devuelve propietario. `getEmergencyById()` consulta únicamente por `id`.
+- **Riesgo concreto:** aunque `/mobile` verifique correctamente un Firebase ID token y derive `socket.data.uid`, los handlers heredados `emergency_resolved`, `emergency_cancelled` y `location_update` localizan la emergencia solo por `emergencyId`. Un usuario móvil autenticado podría intentar mutar una emergencia de otro titular si conoce/adivina el ID.
+- **Decisión de seguridad:** no conectar ni habilitar esos handlers en el servidor integrado hasta persistir `owner_uid` y verificar coincidencia entre propietario almacenado y `socket.data.uid` en cada mutación móvil. No confiar en `uid`, `ownerUid` ni roles incluidos en el mensaje del cliente.
+- **Migración requerida:** añadir `owner_uid` de forma compatible para bases existentes; las filas históricas sin propietario deben quedar no modificables desde `/mobile` (sin asignación retroactiva inventada). Las emergencias creadas desde `/mobile` deben persistir el UID verificado. Los eventos administrativos seguirán autorizándose por RBAC y no por titular móvil.
+- **Configuración adicional:** no se encontraron orígenes web de despliegue confirmados para `DASHBOARD_CORS_ORIGINS`. La política ya falla cerrado si falta la variable; no usar `*` ni inventar valores.
+- **Validación:** inspección estática de `server.js`/`database.js` originales y middleware actual. No se ejecutaron pruebas SQLite/Express/Socket.IO integradas.
+- **Siguiente tarea atómica:** migración y tests de propiedad de emergencias por UID. Solo después conectar el entrypoint completo con Firebase, RBAC y CORS.
