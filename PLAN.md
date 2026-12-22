@@ -442,3 +442,12 @@
 - Añadido `tests/mobile_handlers_ownership.test.js`. Validación local: `node --check server.js`, `node --check tests/mobile_handlers_ownership.test.js` y `node tests/mobile_handlers_ownership.test.js`: PASS.
 - Publicación: server commit `a2c26bec7085c2d27134f70fef1870748d2e5abb`; test commit `983ca9518a4d2d1904c66595e4d45c310c44adcd`. Los archivos fueron consultados nuevamente en GitHub.
 - **No equivale a despliegue ni a prueba integrada:** faltan configuración real de orígenes CORS, prueba SQLite Node real, smoke test con Firebase y revisión de permisos por evento del Dashboard.
+
+
+## Iteración 22/12/2026 — diagnóstico aislado de runner Ubuntu
+
+- Se creó la rama `integration/runner-health-smoke-2026-12-22` desde la integración backend-monitoring E2E, sin modificar `main` ni fusionar PRs.
+- Se modificó únicamente el nombre del workflow mínimo `.github/workflows/runner-health.yml` para disparar un smoke test por `push`; el job solicita `ubuntu-latest` y registra SO, arquitectura y versiones de Node/npm/Python.
+- Commit: `f4cf05a47520308e88ed9fdaebb0e9efd6e83106`.
+- GitHub registró el run `51145513164` como `queued` al momento de la consulta. Esto confirma que el workflow fue aceptado, pero todavía no confirma asignación de runner ni ejecución de pasos.
+- Próximo criterio: si inicia y reporta `SOSPY_RUNNER_SMOKE_TEST=PASS`, investigar por separado el workflow Flutter; si no sale de cola o falla antes del primer paso, conservar el bloqueo de Actions/cuota/política sin tocar código de aplicación.
