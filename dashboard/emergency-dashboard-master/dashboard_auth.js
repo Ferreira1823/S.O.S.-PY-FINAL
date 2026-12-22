@@ -3,7 +3,7 @@
 const { createFirebaseTokenVerifier } = require('./mobile_auth');
 const { roleHasPermission } = require('./authz');
 
-const TOKEN_PATTERN = /^Bearer (\\S+)$/i;
+const TOKEN_PATTERN = /^Bearer (\S+)$/i;
 
 function readBearerToken(header) {
   if (typeof header !== 'string') return null;
