@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const {
   createDashboardHttpAuthMiddleware,
+  readBearerToken,
   createDashboardSocketAuthMiddleware,
   registerDashboardSocketAuthentication
 } = require('../dashboard_auth');
@@ -34,7 +35,10 @@ async function invokeSocket(middleware, auth = {}) {
 }
 
 (async () => {
-  const validToken = 't'.repeat(30);
+  const validToken = 's'.repeat(30);
+  assert.equal(readBearerToken(`Bearer ${validToken}`), validToken);
+  assert.equal(readBearerToken(`Bearer ${'x'.repeat(10)}`), null);
+  assert.equal(readBearerToken(`Bearer ${validToken} extra`), null);
   const validIdentity = { uid: 'institution-user', email: 'ops@example.test', exp: 1900000000, role: 'operator' };
   let seenToken;
   const verifier = async (token) => { seenToken = token; return validIdentity; };
