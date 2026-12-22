@@ -345,3 +345,13 @@
 - Validación ejecutada: comprobación Node aislada del parser Bearer PASS. No se ejecutó aún la suite completa de tests ni servidor real.
 - Commits publicados: `64f28c171ff00a3f2b324f1a07a0b2d4d8802917` y `ab8307992a1420404047dcf26261bc0db0bc4cfa`.
 - **Próxima tarea atómica:** crear política CORS fail-closed configurable por `DASHBOARD_CORS_ORIGINS`, rechazar wildcard/valores inválidos y cubrirla con tests. Luego adaptar el entrypoint usando esa política antes de habilitar rutas y namespaces.
+
+
+## Iteración implementada: política CORS explícita — 22/12/2026
+
+- Añadido `dashboard/emergency-dashboard-master/cors_policy.js`: carga `DASHBOARD_CORS_ORIGINS` como lista separada por comas, exige al menos un origen y valida orígenes HTTP(S) canónicos sin ruta, credenciales, query ni fragmento.
+- Rechaza wildcard (`*` y subdominios wildcard), origen opaco `null`, entradas vacías, duplicados y valores malformados.
+- Proporciona validador y callback compatibles con las opciones `origin` de Express CORS y Socket.IO. Orígenes no listados reciben `false`; solicitudes sin cabecera `Origin` se permiten porque no son solicitudes CORS y siguen sujetas a autenticación.
+- Añadidos tests unitarios de configuración válida/insegura, allowlist, rechazo de origen externo y callback.
+- Validación local ejecutada: `node --check` para módulo y test, y `node tests/cors_policy.test.js`: PASS.
+- **Límite de esta iteración:** el helper aún no está conectado al servidor; `server.js` sigue ausente en la rama. No se declara CORS de runtime protegido ni se inventan dominios. El servidor deberá llamar a `createCorsPolicyFromEnv()` al iniciar y usar `originCallback` tanto en Express como en Socket.IO.
