@@ -374,3 +374,14 @@
 - **Validación ejecutada en esta iteración:** comprobación Node del patrón corregido: PASS. No se ejecutó la suite completa `tests/dashboard_auth.test.js` ni una petición HTTP/handshake real.
 - **Commit de código:** `e09e5fe6ab7d77e61be860586bafa6af7833b010`.
 - **Alcance:** se corrige este defecto concreto; no conecta aún el middleware al servidor ejecutable ni cierra el bloqueo de integración del backend.
+
+
+## Iteración de recuperación del entrypoint — 22/12/2026
+
+- Recuperado y leído desde la fuente maestra de Library el `server.js` original (38.704 bytes) y `database.js` (22.991 bytes); no se volvió a solicitar el ZIP.
+- Confirmado el mapa de runtime: 10 rutas HTTP GET, 7 tipos de mensajes administrativos en `/dashboard` y 4 tipos de mensajes móviles en `/mobile`.
+- **Nuevo hallazgo bloqueante:** el esquema SQLite heredado no contiene `owner_uid` (ni campo equivalente) en `emergencies`; `createEmergency` no persiste UID y `parseEmergencyFromDB` no lo recupera. Los handlers móviles de resolución, cancelación y actualización de ubicación buscan emergencias solo por ID. Autenticar el socket por Firebase UID no evita que un usuario autenticado intente operar sobre una emergencia ajena.
+- No se conectó ni publicó el servidor: hacerlo antes de introducir y probar propiedad por UID permitiría mutaciones cruzadas entre ciudadanos. Tampoco se copió `emergencies.db`.
+- **Configuración pendiente de despliegue:** no hay orígenes reales confirmados para `DASHBOARD_CORS_ORIGINS`. El código debe fallar cerrado si falta la variable; no se inventan dominios.
+- Próxima tarea atómica: diseñar e implementar migración compatible de `owner_uid`, persistencia y comprobación de titularidad para mensajes móviles, con pruebas de aislamiento entre UIDs. Después se adapta el entrypoint con auth/RBAC/CORS y `allowRequest` WebSocket.
+- Validación de esta iteración: inspección estática del ZIP y de los helpers actuales. No se ejecutó servidor, SQLite, Express ni handshake Socket.IO; no se declara integración PASS.
