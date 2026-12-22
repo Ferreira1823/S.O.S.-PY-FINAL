@@ -235,3 +235,12 @@
 - **Validación aislada:** sintaxis Node y casos de auth/RBAC PASS con verifier falso. No equivale a handshake Socket.IO ni petición Express reales.
 - **Pendiente/bloqueante:** `server.js` no existe todavía en la rama. El helper no está conectado al runtime; ninguna de las diez rutas HTTP ni el namespace `/dashboard` debe considerarse protegido por este commit. CORS sigue sin allowlist integrada.
 - **Siguiente:** adaptar entrypoint heredado y conectar middleware a todas las rutas/eventos, definir CORS allowlist y probar con dependencias del proyecto instaladas/fijadas. No copiar la base de datos real del ZIP ni publicar el servidor hasta cubrir todas las superficies.
+
+
+## Actualización — preparación de server.js y corrección Bearer — 22/12/2026
+
+- Fuente original del ZIP inspeccionada: 10 rutas HTTP GET, 7 eventos Dashboard y 4 tipos de mensajes móviles. El entrypoint original no tiene autenticación efectiva y configura CORS wildcard; no se copia directamente.
+- Corregido el parser Bearer de `dashboard_auth.js`, que antes rechazaba tokens con letra `s` por escape de regex incorrecto. Se añadieron casos de regresión al test.
+- Validación local aislada del parser: PASS. No se ha validado el servidor integrado.
+- **Pendiente de configuración:** no hay una lista confirmada de orígenes web de producción/desarrollo en el repositorio. La integración debe usar una allowlist explícita por `DASHBOARD_CORS_ORIGINS` y fallar al arrancar si falta o contiene `*`; no se inventarán dominios ni se habilitará wildcard.
+- **Pendiente de integración:** el servidor y la base de datos siguen ausentes en la rama. La recuperación del servidor debe aplicar RBAC por evento y ruta, conectar `/mobile` con autenticación Firebase sin exigir rol institucional a ciudadanos, corregir el uso de `ws` indefinido y evitar exponer detalles internos de errores.
