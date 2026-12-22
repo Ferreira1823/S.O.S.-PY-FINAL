@@ -299,3 +299,14 @@
 - **Límite de integración:** la rama no contiene `dashboard/emergency-dashboard-master/server.js`; por tanto, el helper queda implementado y probado, pero todavía no está conectado al arranque real del servidor. No se inventó ni creó un entrypoint sustituto.
 - Commits publicados: `b67d3e0d66ea9d21382cfcba378bc8201a372844`, `3d11ea73783bf02db007c1b939a8768935a02294`, `aebddafb212c6b5eaec6f35aa04f96c4c9d2a42c`.
 - **Próxima tarea:** recuperar/adaptar el entrypoint ejecutable y registrar `registerMobileSocketAuthentication(io)` antes de aceptar conexiones; después probar handshake real con token válido, ausente y revocado.
+
+
+## Inspección para recuperar server.js ejecutable — 21/12/2026
+
+- Recuperada nuevamente la fuente `emergency-dashboard-master.zip` desde Library (7.956.460 bytes) y extraídos para inspección `server.js` (38.704 bytes) y `database.js` (22.991 bytes).
+- El servidor original crea Express, Socket.IO y SQLite, registra `/dashboard` y `/mobile`, expone 10 endpoints HTTP y abre el listener en `0.0.0.0`.
+- **No integrado:** el servidor original configura CORS `*`, no autentica el namespace `/dashboard`, no protege los endpoints HTTP y no registra el middleware Firebase nuevo. Copiarlo y añadir solo auth a `/mobile` dejaría rutas y namespace administrativo expuestos.
+- Se detectó además una referencia `ws` no definida en el caso `simulate_emergency`.
+- Entorno de validación: Node v22.16.0 disponible; módulos `socket.io`, `socket.io-client`, `express`, `cors` y `sqlite3` no están instalados/resolubles. No se pudo ejecutar un handshake real.
+- **Resultado:** no se publicó un `server.js` inseguro ni se simuló un PASS. Se mantiene el middleware aislado ya probado y se documenta el bloqueo para adaptar el servidor con cobertura de todas las superficies expuestas.
+- **Próxima tarea:** fijar el contrato de autenticación del namespace `/dashboard` y de los 10 endpoints HTTP (roles/fuente confiable y política CORS); luego adaptar el servidor y ejecutar handshake real con dependencias instaladas en entorno reproducible.
