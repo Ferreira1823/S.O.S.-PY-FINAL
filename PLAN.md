@@ -355,3 +355,12 @@
 - Añadidos tests unitarios de configuración válida/insegura, allowlist, rechazo de origen externo y callback.
 - Validación local ejecutada: `node --check` para módulo y test, y `node tests/cors_policy.test.js`: PASS.
 - **Límite de esta iteración:** el helper aún no está conectado al servidor; `server.js` sigue ausente en la rama. No se declara CORS de runtime protegido ni se inventan dominios. El servidor deberá llamar a `createCorsPolicyFromEnv()` al iniciar y usar `originCallback` tanto en Express como en Socket.IO.
+
+
+## Iteración de evaluación: conexión CORS al servidor — 22/12/2026
+
+- Se volvió a comprobar la rama activa: `dashboard/emergency-dashboard-master/server.js` y `database.js` no existen en ella.
+- Se inspeccionó el `server.js` del ZIP maestro (38.704 bytes). No es seguro publicarlo sin adaptación: configura CORS wildcard, mantiene las diez rutas HTTP sin autenticación y registra los namespaces `/dashboard` y `/mobile` sin middleware Firebase.
+- La integración Socket.IO requiere dos controles distintos: `cors.origin` para el transporte HTTP long-polling y `allowRequest` para rechazar handshakes WebSocket de orígenes no permitidos. Conectar solo el callback CORS no protege el transporte WebSocket.
+- No se copió ni publicó el servidor heredado y no se declaró CORS activo en runtime. Se detuvo la tarea antes de habilitar rutas o sockets inseguros.
+- Próxima tarea: recuperar selectivamente el entrypoint y conectarlo solo junto con autenticación Firebase, RBAC por cada ruta/evento y política CORS (incluido `allowRequest`); después validar Express, polling y WebSocket con orígenes permitidos/rechazados.
