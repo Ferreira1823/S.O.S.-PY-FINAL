@@ -39,11 +39,12 @@
 
 ## B-2026-12-21-05 — servidor principal del dashboard ausente y fuente ZIP insegura
 
-- **Estado:** ABIERTO — bloquea el arranque verificable del backend/dashboard integrado.
-- **GitHub:** la rama activa contiene políticas auxiliares de autenticación/autorización, evidencias, flujo policial y pruebas, pero no contiene `dashboard/emergency-dashboard-master/server.js` ni `database.js`.
-- **ZIP dashboard:** contiene ambos archivos, pero la copia de `server.js` no es importable de forma segura: habilita CORS `*`, permite conexiones Socket.IO a namespaces sin autenticación visible y no contiene verificación Firebase ID token / middleware de autorización en sus rutas.
-- **Validación de fuente:** `node --check server.js` PASS (solo sintaxis); esto no acredita seguridad ni integración funcional.
-- **Decisión:** no copiar el servidor heredado ni su base SQLite de demostración. Hay que reconstruir/adaptar el entrypoint para usar las políticas actuales y contratos de datos existentes, con pruebas HTTP/Socket.IO de autenticación, propiedad UID y roles antes de habilitarlo.
+- **Estado:** PARCIALMENTE RESUELTO — la capa de datos está publicada; sigue bloqueada la integración del entrypoint y los cuatro handlers móviles.
+- **GitHub (22/12/2026):** `dashboard/emergency-dashboard-master/database.js` ya existe en la rama activa. Verificación remota byte por byte: 755 líneas, 25.262 caracteres, blob SHA `8ef4c3bc651ae67b1325467bcaddad33173e5fb0`. `node --check` y `node tests/database_ownership.test.js` PASS con SQLite simulado.
+- **Pendiente en GitHub:** `dashboard/emergency-dashboard-master/server.js` continúa ausente.
+- **Fuente legacy:** el ZIP contiene `server.js`, pero usa CORS `*`, no registra middleware Firebase para `/mobile` ni autentica visiblemente los namespaces. Además, los handlers móviles de resolución, ubicación y cancelación no reciben el socket; resolución/cancelación actualizan sin condición de titularidad y ubicación persiste historial antes de validar propietario.
+- **Contrato necesario:** registrar autenticación Firebase en `/mobile`; extraer el UID exclusivamente de `socket.data.uid`; pasar el socket a los cuatro handlers; crear emergencias con `ownerUid`; verificar `getOwnedEmergency(id, socket.data.uid)` antes de cualquier mutación y persistir mediante `updateOwnedEmergency(..., socket.data.uid)`. No aceptar UID del payload.
+- **Decisión:** no publicar el entrypoint legacy sin adaptación. La conexión de handlers requiere primero reconstruir/publicar el servidor con autenticación de namespace y pruebas de integración; conservar por separado el flujo administrativo del dashboard.
 
 ## Conciliación de PR — 21/12/2026
 
