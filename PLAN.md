@@ -364,3 +364,13 @@
 - La integración Socket.IO requiere dos controles distintos: `cors.origin` para el transporte HTTP long-polling y `allowRequest` para rechazar handshakes WebSocket de orígenes no permitidos. Conectar solo el callback CORS no protege el transporte WebSocket.
 - No se copió ni publicó el servidor heredado y no se declaró CORS activo en runtime. Se detuvo la tarea antes de habilitar rutas o sockets inseguros.
 - Próxima tarea: recuperar selectivamente el entrypoint y conectarlo solo junto con autenticación Firebase, RBAC por cada ruta/evento y política CORS (incluido `allowRequest`); después validar Express, polling y WebSocket con orígenes permitidos/rechazados.
+
+
+## Iteración correctiva — parser Bearer del Dashboard — 22/12/2026
+
+- **Defecto reproducido:** `dashboard_auth.js` contenía `\\S` en el literal de expresión regular, por lo que el parser esperaba una barra invertida literal y rechazaba tokens Firebase normales (incluidos los que contienen `s`).
+- **Corrección publicada:** `TOKEN_PATTERN` ahora usa `\S+`, que reconoce una secuencia no vacía de caracteres sin espacios después de `Bearer`.
+- **Regresión cubierta en el test existente:** token válido de 30 caracteres que empieza por `s`, token demasiado corto y texto adicional después del token.
+- **Validación ejecutada en esta iteración:** comprobación Node del patrón corregido: PASS. No se ejecutó la suite completa `tests/dashboard_auth.test.js` ni una petición HTTP/handshake real.
+- **Commit de código:** `e09e5fe6ab7d77e61be860586bafa6af7833b010`.
+- **Alcance:** se corrige este defecto concreto; no conecta aún el middleware al servidor ejecutable ni cierra el bloqueo de integración del backend.
