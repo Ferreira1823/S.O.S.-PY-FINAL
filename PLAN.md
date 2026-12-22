@@ -321,3 +321,16 @@
 - Validación ejecutada en Node: `node --check` de los dos módulos y prueba aislada del contrato de claim/verifyIdToken con auth inyectada: PASS. No se ejecutó la suite completa del Dashboard ni un servidor integrado.
 - **Alcance:** esto establece la fuente de rol; todavía no aplica autenticación a `/dashboard`, HTTP ni CORS. No se afirma que esos recursos estén protegidos.
 - **Siguiente tarea atómica:** implementar y probar middleware reutilizable de autenticación HTTP/Socket.IO para Dashboard que exija token Firebase verificado y rol allowlisted; denegar rol ausente/desconocido.
+
+
+## Middleware de autenticación y RBAC para Dashboard — 22/12/2026
+
+- Añadido `dashboard/emergency-dashboard-master/dashboard_auth.js` con middleware reutilizable HTTP y Socket.IO para el namespace `/dashboard`.
+- HTTP acepta exclusivamente `Authorization: Bearer <Firebase ID token>`; Socket.IO lee `handshake.auth.firebaseIdToken`. Ambos reutilizan `createFirebaseTokenVerifier`, que ejecuta Firebase Admin `verifyIdToken(token, true)`.
+- Se exige UID verificado y claim `role` allowlisted (`admin`, `supervisor`, `operator`, `viewer`). Claim ausente/desconocido se deniega con 403; token ausente/inválido con 401.
+- Se admite `requiredPermission` opcional y se aplica mediante `roleHasPermission` de `authz.js`. La identidad/rol se fijan en el servidor (`req.auth` y `socket.data)); se ignoran UID/rol enviados por cliente.
+- Añadido `tests/dashboard_auth.test.js`: token ausente/inválido, role ausente/desconocido, permiso permitido/denegado, UID/rol spoofing y registro del middleware en `/dashboard`.
+- Validación ejecutada en entorno Node aislado con verifier falso y política RBAC equivalente: `node --check` para módulo y test PASS; `Dashboard HTTP/Socket.IO auth tests: PASS`. La suite se ejecutó contra una copia local de los archivos nuevos y un stub de `mobile_auth.js`; no constituye prueba integrada contra Firebase ni contra el servidor Socket.IO/Express real.
+- Commits publicados: `1ad94d2596c4fdf2156a54b1459eb5f79a6507c4` y `ab2d6fc4bf6dd72db568284d08af7d560fab42fe`.
+- **No integrado en runtime:** la rama todavía carece de `server.js`; no se ha aplicado middleware a endpoints reales ni registrado los namespaces durante el arranque. No declarar Dashboard protegido todavía.
+- **Siguiente tarea atómica:** recuperar y adaptar el entrypoint del ZIP maestro, mapeando explícitamente las diez rutas HTTP y eventos Socket.IO para aplicar permisos; antes de publicar, definir allowlist CORS configurable y validar que ninguna ruta quede expuesta.
