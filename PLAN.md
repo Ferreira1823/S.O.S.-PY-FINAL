@@ -394,3 +394,12 @@
 - Validación ejecutada: `node --check` del módulo y test; `node tests/emergency_ownership.test.js`: PASS. Prueba SQLite independiente con Python: migración de esquema legado, fila histórica sin titular, lectura y mutación aisladas por UID: PASS.
 - Publicado en la rama de integración. No se restauró ni conectó aún `database.js`/`server.js`; estas primitivas todavía no están llamadas por los handlers móviles. No declarar la protección runtime activa.
 - Próxima tarea: integrar estas primitivas en la capa SQLite y en `emergency_activated`, `emergency_resolved`, `emergency_cancelled` y `location_update`, usando exclusivamente `socket.data.uid`; luego probar el flujo de extremo a extremo.
+
+
+## Continuidad backend — adaptación local de database.js — 22/12/2026
+
+- Se volvió a comprobar la rama activa: `dashboard/emergency-dashboard-master/database.js` y `server.js` siguen ausentes en GitHub.
+- Existe una adaptación local de `database.js` recuperado del ZIP maestro (755 líneas), con inicialización/migración secuencial, columna `owner_uid`, creación que exige UID verificado, lectura por titular y actualización condicionada por `id + owner_uid`.
+- Validación local informada y conservada: `node --check` del módulo y test; `tests/database_ownership.test.js` PASS con adaptador SQLite simulado. No se ejecutó contra el paquete sqlite3 Node real.
+- La adaptación local todavía no está publicada en la rama. No se declara integrada.
+- Siguiente paso: trasladar y revisar el archivo completo en la rama de integración; después adaptar los cuatro handlers móviles para usar exclusivamente `socket.data.uid` y las operaciones de titularidad. No habilitar el runtime antes de cubrir todas las rutas y eventos con auth/RBAC/CORS.
