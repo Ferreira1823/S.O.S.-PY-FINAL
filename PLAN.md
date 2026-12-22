@@ -227,3 +227,11 @@
 - Validación realizada: comprobación de sustituciones, ausencia de los valores erróneos y presencia de los dos jobs policiales bajo `jobs:`. No se ejecutó un workflow, build ni test; no se declara validación CI PASS.
 - Esta corrección resuelve defectos independientes del workflow, pero **no demuestra que GitHub-hosted runners estén disponibles**. B-2026-12-21-08 continúa ABIERTO.
 - Commit del workflow: 0890fce77eb064be259248375de0413ea074b13c.
+
+
+### Seguimiento posterior a la corrección — workflow #355 (21/12/2026)
+
+- La corrección del workflow se disparó automáticamente por `push` al commit `0890fce77eb064be259248375de0413ea074b13c`; esto confirma que el filtro de rama ya permite iniciar el workflow.
+- Run #355, ID `50936349640`: los cuatro jobs (`police-ios-no-codesign-build`, `backend-and-database`, `police-android-debug-build`, `flutter-static-validation`) terminaron `failure`.
+- La respuesta disponible no incluye `logs_url` ni `steps` para ninguno de los cuatro jobs. No hay evidencia de que los comandos hayan empezado ni de un error de compilación/test. La respuesta tampoco incluye los campos de runner; no se atribuye una causa concreta.
+- Resultado: queda confirmada la corrección del disparador de rama, pero **no** la recuperación de GitHub-hosted runners. B-2026-12-21-08 permanece ABIERTO. No hacer rerun ciego.
