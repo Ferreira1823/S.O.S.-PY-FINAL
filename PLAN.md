@@ -334,3 +334,14 @@
 - Commits publicados: `1ad94d2596c4fdf2156a54b1459eb5f79a6507c4` y `ab2d6fc4bf6dd72db568284d08af7d560fab42fe`.
 - **No integrado en runtime:** la rama todavía carece de `server.js`; no se ha aplicado middleware a endpoints reales ni registrado los namespaces durante el arranque. No declarar Dashboard protegido todavía.
 - **Siguiente tarea atómica:** recuperar y adaptar el entrypoint del ZIP maestro, mapeando explícitamente las diez rutas HTTP y eventos Socket.IO para aplicar permisos; antes de publicar, definir allowlist CORS configurable y validar que ninguna ruta quede expuesta.
+
+
+## Preparación de integración del entrypoint — corrección de Bearer parser — 22/12/2026
+
+- Recuperada e inspeccionada la fuente original `server.js` desde `emergency-dashboard-master.zip`; la rama sigue sin contener `server.js` ni `database.js`.
+- Confirmado en la fuente heredada: 10 rutas GET bajo `/api`, 7 eventos de Dashboard (`request_initial_data`, `emergency_resolve`, `emergency_cancel`, `emergency_attend`, `emergency_assign`, `simulate_emergency`, `emergency_comment`) y 4 mensajes móviles. El código original mantiene CORS `*` y no protege los handlers.
+- Detectado defecto en el middleware nuevo: el patrón Bearer escapaba incorrectamente el espacio en blanco y rechazaba tokens válidos que contuvieran la letra `s`. Corregido a `/^Bearer (\\S+)$/i`.
+- Ampliado `tests/dashboard_auth.test.js` con token válido que contiene `s`, token demasiado corto y valor Bearer con contenido extra.
+- Validación ejecutada: comprobación Node aislada del parser Bearer PASS. No se ejecutó aún la suite completa de tests ni servidor real.
+- Commits publicados: `64f28c171ff00a3f2b324f1a07a0b2d4d8802917` y `ab8307992a1420404047dcf26261bc0db0bc4cfa`.
+- **Próxima tarea atómica:** crear política CORS fail-closed configurable por `DASHBOARD_CORS_ORIGINS`, rechazar wildcard/valores inválidos y cubrirla con tests. Luego adaptar el entrypoint usando esa política antes de habilitar rutas y namespaces.
