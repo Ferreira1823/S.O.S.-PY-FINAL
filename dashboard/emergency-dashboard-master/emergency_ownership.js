@@ -48,7 +48,7 @@ async function updateOwnedEmergency(db, emergencyId, verifiedUid, updateSql, upd
 
 async function createOwnedEmergency(db, insertSql, params, verifiedUid) {
   const uid = requireUid(verifiedUid);
-  if (typeof insertSql !== 'string' || !/^INSERT INTO emergencies\s*\(/i.test(insertSql)) {
+  if (typeof insertSql !== 'string' || !/^INSERT INTO emergencies\s*\([^)]*owner_uid[^)]*\)/i.test(insertSql)) {
     return Promise.reject(new TypeError('Parameterized emergencies INSERT required'));
   }
   return new Promise((resolve, reject) => {
