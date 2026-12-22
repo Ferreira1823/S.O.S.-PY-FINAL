@@ -420,3 +420,12 @@
 - La adaptación local `database.js` está disponible (755 líneas; SHA-256 `72ac9dcbd0a0f9ab1bce5d8cab14535c0b4e60b4bc2ebc5bbae29d7cac522f71`) y pasó validaciones de sintaxis y tests de contrato simulados en la iteración previa.
 - La ruta `dashboard/emergency-dashboard-master/database.js` sigue ausente en la rama remota. No se pudo transferir el archivo porque las herramientas GitHub conectadas no admiten leer rutas del entorno local ni subir archivos locales directamente.
 - Se detiene la integración de los cuatro mensajes móviles hasta publicar y verificar íntegramente la capa de datos; no se reemplaza el archivo por una reconstrucción parcial.
+
+
+## Iteración completada: publicación de database.js con titularidad UID — 22/12/2026
+
+- Publicado íntegramente `dashboard/emergency-dashboard-master/database.js` en la rama de integración.
+- Verificación remota: 755 líneas, 25.262 caracteres; el contenido remoto coincide byte por byte con el archivo adjunto. Blob SHA: `8ef4c3bc651ae67b1325467bcaddad33173e5fb0`.
+- Validación ejecutada sobre la adaptación: `node --check database.js` PASS y `node tests/database_ownership.test.js` PASS (adaptador SQLite simulado; no equivale a integración con SQLite real).
+- La capa de datos exige UID verificado para crear emergencias y expone lectura/actualización condicionadas por `owner_uid`.
+- **Pendiente:** conectar los cuatro eventos móviles al UID autenticado. La rama todavía no contiene `server.js`; la única fuente disponible es el entrypoint legacy del ZIP, que debe adaptarse antes de publicarse porque usa CORS abierto y no registra autenticación Firebase en los namespaces.
