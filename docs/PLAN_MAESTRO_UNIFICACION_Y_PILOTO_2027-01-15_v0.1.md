@@ -120,3 +120,44 @@ Integración real 911, CCTV, bases policiales, antecedentes/órdenes, reconocimi
 7. Actualizar esta versión 0.1 a Plan Maestro aprobado solo con matriz requisito→archivo→prueba→evidencia→responsable y gates cerrados.
 
 **Estado:** plan maestro de trabajo en borrador; no es certificación, autorización institucional ni declaración de producción.
+
+
+## 8. Bitácora de ejecución — 21/12/2026
+
+- Se corrigió la ubicación de tres pantallas restauradas: su ubicación canónica es `mobile/panic_button_flutter-master/lib/screens/`. Se eliminaron las copias que inicialmente habían quedado fuera del proyecto Flutter.
+- Se incorporaron en la ruta canónica `evidence_settings_screen.dart`, `about_screen.dart` y `privacy_security_screen.dart`.
+- Se incorporó `login_screen.dart` en la ruta canónica. Integra autenticación mediante `AuthService`, recuperación de contraseña mediante la función ya existente, desbloqueo biométrico de una sesión persistida y navegación a perfil obligatorio o inicio.
+- Se revisaron desde GitHub las APIs existentes usadas por la pantalla: `AuthService.login`, `resumeSessionAfterBiometric`, `sendPasswordResetEmail`, `StorageService.userProfile` y las rutas de `main.dart`.
+- Validación: lectura de archivos y compatibilidad estática de nombres/rutas comprobadas por inspección. Flutter/Dart SDK no está disponible; analyze, tests y build siguen PENDIENTES. No se declara compilación.
+- La rama de trabajo sigue siendo `integration/backend-monitoring-e2e-2026-12-21`; no se modificó `main`, no se fusionó ni desplegó.
+- Próxima tarea atómica: recuperar e incorporar la pantalla de registro en la ruta canónica y verificar su contrato con `AuthService.register`.
+
+
+### Registro ciudadano — 21/12/2026
+
+- Se recuperó y creó `mobile/panic_button_flutter-master/lib/screens/register_screen.dart` en la ruta canónica del proyecto Flutter (commit `17b7fc9618390e67973ac9332da4e8a98ec635d4`).
+- La pantalla usa el contrato existente de `AuthService.register`: CI, nombre completo, correo, teléfono, nombre/teléfono de emergencia y contraseña. Normaliza puntos/espacios de la CI antes del envío y valida campos, correo y confirmación de contraseña.
+- Se conserva la consulta ciudadana existente `AuthService.lookupCitizen` y la importación opcional del contacto de emergencia con `flutter_contacts` y `permission_handler`, dependencias presentes en `pubspec.yaml`.
+- Verificación estática posterior a la escritura: PASS en 8 comprobaciones (clase/pantalla, método de registro, siete argumentos requeridos, consulta ciudadana, ruta `/register`, dos dependencias y cuatro imports). La pantalla fue releída desde GitHub.
+- Límite real: Flutter/Dart SDK no está disponible en este entorno; no se ejecutó `dart format`, `flutter analyze`, pruebas ni build. La validación estática no equivale a compilación ni a prueba de Firebase. La consulta externa de CI depende del servicio de terceros y no fue probada en vivo.
+- No se modificó `main`, no se fusionó ni desplegó. La rama de trabajo continúa `integration/backend-monitoring-e2e-2026-12-21`.
+- Próxima tarea atómica: recuperar la pantalla de perfil ciudadano y verificar su constructor/contrato con el flujo de registro y el login antes de integrarla.
+
+
+### Perfil ciudadano — bloqueo registrado 21/12/2026
+
+- Se verificó el contrato de autenticación y la pantalla de registro ya integrada. El login navega a `ProfileScreen(isMandatory: true)` cuando no existe perfil local.
+- La pantalla `mobile/panic_button_flutter-master/lib/screens/profile_screen.dart` no está presente en la rama de trabajo ni en las ramas históricas consultadas. La copia V4 referida en el inventario no está disponible en el sistema de archivos de esta sesión.
+- Se registró el bloqueo B-2026-12-21-01 en `BLOQUEOS.md`. No se creó una pantalla sustituta ni se inventaron APIs: se requiere recuperar el archivo original/ZIP o identificar una rama/commit que lo contenga.
+- No se modificó `main`, no se fusionó ni desplegó. La tarea queda detenida hasta recuperar la fuente.
+- El avance global verificable se mantiene conservadoramente en 45%; no se aumenta por cambios estáticos sin analyze/build ni pruebas en dispositivos.
+
+
+### Aislamiento de perfil local al cerrar sesión — 21/12/2026
+
+- Se corrigió `StorageService.clearUserData()` para eliminar también `user_profile` de la sesión saliente, además de contactos e identificadores/tiempos SOS locales. La cola crítica particionada y los archivos de evidencia no se modifican en esta operación.
+- Se agregó `test/services/storage_service_identity_test.dart` con dos casos: eliminación de perfil/contactos/estado SOS y preservación de configuración del dashboard/preferencia biométrica.
+- Commits: implementación `90cfad256ae0980cee0d2973f6ff3bdc19518d6c`; pruebas `779f1582331920f7e1a6c905499636b8d849e766`.
+- Validación: revisión estática del cambio y del test en GitHub. Flutter/Dart SDK no disponible; los tests aún no fueron ejecutados. No se declara PASS de ejecución.
+- No se modificó `main`, no hubo merge ni despliegue.
+- Próxima tarea independiente: revisar el ciclo de cierre de sesión y el enrutamiento para asegurar que una sesión saliente no conserve vistas/estado en memoria; requiere inspección de navegación antes de tocar código.

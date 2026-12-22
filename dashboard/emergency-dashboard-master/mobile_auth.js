@@ -1,5 +1,7 @@
 'use strict';
 
+const { resolveFirebaseRole } = require('./firebase_role');
+
 // Verificación de Firebase ID tokens. No acepta UID enviado por el cliente.
 // Inicialización diferida para permitir tests unitarios sin credenciales reales.
 function createFirebaseTokenVerifier(options = {}) {
@@ -42,7 +44,7 @@ function createFirebaseTokenVerifier(options = {}) {
       error.code = 'auth/invalid-token';
       throw error;
     }
-    return { uid: decoded.uid, email: decoded.email || null, exp: decoded.exp };
+    return { uid: decoded.uid, email: decoded.email || null, exp: decoded.exp, role: resolveFirebaseRole(decoded) };
   };
 }
 

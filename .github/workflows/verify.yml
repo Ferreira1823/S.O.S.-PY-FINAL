@@ -1,14 +1,13 @@
-name: S.O.S.PY verification
 
 on:
   push:
     branches:
       - main
-      - "integration/**"
+      - 'integration/**'
   pull_request:
     branches:
       - main
-      - "integration/**"
+      - 'integration/**'
   workflow_dispatch:
 
 permissions:
@@ -21,17 +20,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
-
-      - name: Set up Python
+          node-version: '22'
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-
+          python-version: '3.12'
       - name: Run backend and SQLite verification
         if: hashFiles('scripts/verify-sospy.sh') != ''
         run: bash scripts/verify-sospy.sh
@@ -42,22 +38,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Set up Flutter
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-
-      - name: Validate citizen app
+      - name: Validar la aplicación del ciudadano
         if: hashFiles('mobile/panic_button_flutter-master/pubspec.yaml') != ''
         working-directory: mobile/panic_button_flutter-master
         run: |
           flutter pub get
           flutter analyze --no-fatal-infos
           flutter test
-
-      - name: Validate police app Dart code
+      - name: Validar el código Dart de la aplicación policial
         if: hashFiles('mobile/police_response_app/pubspec.yaml') != ''
         working-directory: mobile/police_response_app
         run: |
@@ -71,31 +64,26 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
-
-      - name: Set up Flutter
+          java-version: '17'
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-
-      - name: Generate guarded Android/iOS scaffolds
+      - name: Generar estructuras protegidas para Android/iOS
         if: hashFiles('mobile/police_response_app/pubspec.yaml') != ''
         run: bash scripts/bootstrap-police-platforms.sh
-
-      - name: Build police Android debug APK
+      - name: APK de depuración de Android de Build Police
         if: hashFiles('mobile/police_response_app/pubspec.yaml') != ''
         working-directory: mobile/police_response_app
         run: |
           flutter pub get
           flutter build apk --debug
-
-      - name: Upload police Android debug APK
+      - name: Subir APK de depuración de Android de la policía
         if: success()
         uses: actions/upload-artifact@v4
         with:
@@ -109,18 +97,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Set up Flutter
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-
-      - name: Generate guarded Android/iOS scaffolds
+      - name: Generar estructuras protegidas para Android/iOS
         if: hashFiles('mobile/police_response_app/pubspec.yaml') != ''
         run: bash scripts/bootstrap-police-platforms.sh
-
-      - name: Build police iOS without signing
+      - name: Crear una aplicación policial para iOS sin firmar
         if: hashFiles('mobile/police_response_app/pubspec.yaml') != ''
         working-directory: mobile/police_response_app
         run: |
@@ -128,7 +113,7 @@ jobs:
           flutter build ios --no-codesign
           ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app Runner-ios-no-signing.zip
 
-      - name: Upload police iOS app bundle
+      - name: Cargar paquete de aplicación policial para iOS
         if: success()
         uses: actions/upload-artifact@v4
         with:
