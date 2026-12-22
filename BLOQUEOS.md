@@ -341,3 +341,10 @@
 - **Incidencia heredada por revisar:** la fuente maestra contiene una referencia a `ws` en el flujo de simulación del Dashboard; no se corrigió en esta iteración para mantener el cambio acotado.
 - **Validación realizada:** sintaxis Node y test de contrato estático de los cuatro handlers PASS. No se afirma prueba E2E ni arranque real.
 - **Regla:** no desplegar ni fusionar hasta resolver los puntos anteriores y revisar el diff completo.
+
+
+## Actualización 22/12/2026 — prueba aislada de runner
+
+- Se disparó un workflow mínimo en la rama `integration/runner-health-smoke-2026-12-22`, con `runs-on: ubuntu-latest` y sin instalación de Flutter ni dependencias del proyecto.
+- Run ID `51145513164`, estado observado inicialmente `queued`; aún no hay evidencia de runner asignado ni pasos ejecutados.
+- La causa de las fallas anteriores sigue sin determinarse: cuota/minutos, límite de gasto, política de Actions o disponibilidad. No se atribuye todavía a ninguna de ellas.
