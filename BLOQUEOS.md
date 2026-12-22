@@ -200,3 +200,19 @@
 - **Causa del bloqueo:** no existe `dashboard/emergency-dashboard-master/server.js` en la rama de integración (fetch GitHub 404). No hay entrypoint real donde registrar el middleware ni ejecutar un handshake Socket.IO integrado.
 - **Decisión:** no crear un servidor improvisado ni afirmar que el namespace ya está protegido en runtime. El helper de registro queda listo para conectarse al entrypoint recuperado/adaptado.
 - **Siguiente acción:** recuperar/adaptar el servidor ejecutable y registrar el helper antes de los handlers/conexiones; validar handshake real con tokens Firebase de prueba. No usar credenciales reales en tests ni subir secretos.
+
+
+## B-2026-12-21-12 — server.js heredado no puede habilitarse con solo auth móvil
+
+- **Estado:** ABIERTO — bloquea restaurar y arrancar el backend integrado.
+- **Fuente recuperada:** `emergency-dashboard-master.zip` desde Library, 7.956.460 bytes. Inspeccionados `server.js` (38.704 bytes) y `database.js` (22.991 bytes).
+- **Riesgos confirmados en `server.js`:**
+  - CORS Socket.IO y Express permiten origen `*`.
+  - El namespace `/dashboard` no tiene autenticación.
+  - Los 10 endpoints HTTP de emergencias/estadísticas/analíticas no muestran middleware de autenticación.
+  - El namespace `/mobile` tampoco registra todavía `registerMobileSocketAuthentication(io)`.
+  - El handler `simulate_emergency` usa `ws`, variable no definida.
+- **Por qué no se hizo un parche parcial:** proteger solo `/mobile` y publicar el resto del servidor dejaría datos y acciones administrativas expuestos. No es aceptable considerar ejecutable/seguro ese resultado.
+- **Validación de handshake:** no ejecutable en el entorno actual. Node v22.16.0 está disponible, pero no se resuelven `socket.io`, `socket.io-client`, `express`, `cors` ni `sqlite3`. No se instaló ni se inventó una versión distinta de dependencias; no hubo handshake real.
+- **Siguiente requisito:** decidir e implementar autenticación y RBAC para `/dashboard` y los endpoints HTTP, definir origen(es) CORS permitidos y fuente institucional de roles. Después integrar el middleware Firebase móvil, corregir `ws` y ejecutar tests de handshake con dependencias fijadas.
+- **Regla:** no copiar el servidor heredado directamente, no habilitar endpoints abiertos y no declarar handshake PASS sin ejecución real.
