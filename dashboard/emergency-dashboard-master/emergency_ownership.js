@@ -23,7 +23,7 @@ function requireUid(uid) {
   return uid;
 }
 
-function getOwnedEmergency(db, emergencyId, verifiedUid) {
+async function getOwnedEmergency(db, emergencyId, verifiedUid) {
   const uid = requireUid(verifiedUid);
   return new Promise((resolve, reject) => {
     db.get('SELECT * FROM emergencies WHERE id = ? AND owner_uid = ?', [emergencyId, uid],
@@ -31,7 +31,7 @@ function getOwnedEmergency(db, emergencyId, verifiedUid) {
   });
 }
 
-function updateOwnedEmergency(db, emergencyId, verifiedUid, updateSql, updateParams) {
+async function updateOwnedEmergency(db, emergencyId, verifiedUid, updateSql, updateParams) {
   const uid = requireUid(verifiedUid);
   if (typeof updateSql !== 'string' || !/^UPDATE emergencies SET /i.test(updateSql) ||
       !/WHERE id = \?$/i.test(updateSql.trim())) {
@@ -46,7 +46,7 @@ function updateOwnedEmergency(db, emergencyId, verifiedUid, updateSql, updatePar
   });
 }
 
-function createOwnedEmergency(db, insertSql, params, verifiedUid) {
+async function createOwnedEmergency(db, insertSql, params, verifiedUid) {
   const uid = requireUid(verifiedUid);
   if (typeof insertSql !== 'string' || !/^INSERT INTO emergencies\s*\(/i.test(insertSql)) {
     return Promise.reject(new TypeError('Parameterized emergencies INSERT required'));
