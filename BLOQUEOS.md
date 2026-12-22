@@ -350,3 +350,14 @@
 - La causa de las fallas anteriores sigue sin determinarse: cuota/minutos, límite de gasto, política de Actions o disponibilidad. No se atribuye todavía a ninguna de ellas.
 
 - **Resultado del smoke test 22/12:** run `51145513164` y job `157952048532` finalizaron en `failure`; `steps=null`, `logs_url=null`; descarga de logs `404 BlobNotFound`. Incluso el job mínimo `ubuntu-latest` no produjo evidencia de ejecución. Se mantiene bloqueado por causa externa no identificada; falta comprobar facturación/políticas/estado de Actions desde configuración del propietario. No atribuirlo a Flutter ni al código de la aplicación.
+
+
+## B-2026-12-22-01 — asignación de runner y posible restricción de facturación
+
+- **Estado:** ABIERTO — bloquea la validación Flutter/Dart y el build Android en GitHub Actions.
+- **Evidencia:** smoke test mínimo `51145513164`; job `157952048532`; `runner_id=0`, runner vacío, `steps=[]`, logs no disponibles (`404 BlobNotFound`).
+- **Contexto:** el repositorio es privado y pertenece a `Ferreira1823`. GitHub factura Actions de repositorios privados al propietario, no al colaborador que inicia la ejecución.
+- **Estado público del servicio:** GitHub Status no reportó incidentes generales de Actions el 22/12/2026.
+- **Hipótesis prioritaria, no confirmada:** presupuesto/límite de gasto de Actions alcanzado, minutos incluidos agotados o restricción de facturación/cuenta del propietario.
+- **Dato no accesible desde esta conexión:** consumo, presupuesto, límite de gasto y estado del medio de pago del propietario. La conexión de GitHub disponible permite administrar código/Actions, pero no consultar facturación.
+- **Siguiente acción necesaria:** revisar desde la cuenta propietaria `Ferreira1823` el apartado Settings → Billing & licensing → Budgets and alerts / Actions usage; verificar presupuesto de Actions, límite de gasto, uso incluido y estado de pago. No cambiar código de la aplicación hasta recuperar un runner.
