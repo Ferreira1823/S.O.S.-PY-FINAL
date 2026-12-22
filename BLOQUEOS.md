@@ -190,3 +190,13 @@
 - **Defecto funcional adicional:** `simulate_emergency` pasa una variable `ws` no definida a `handleEmergencyActivated`; requerirá corrección y prueba si ese evento se conserva.
 - **Plan seguro:** primero middleware de handshake Firebase en `/mobile` y pruebas unitarias con verifier inyectado; después contrato de identidad/rol para `/dashboard`; posteriormente enforcement por evento y ruta, CORS restringido y pruebas integradas. No copiar `emergencies.db`.
 - **Estado:** sigue ABIERTO. No se modificó código funcional ni se ejecutaron pruebas en esta iteración.
+
+
+## B-2026-12-21-11 — Middleware /mobile todavía no conectado al entrypoint ejecutable
+
+- **Estado:** ABIERTO — el middleware está implementado y probado de forma aislada; la integración de runtime queda bloqueada.
+- **Implementación:** `dashboard/emergency-dashboard-master/mobile_socket_auth.js` exporta `createMobileSocketAuthMiddleware` y `registerMobileSocketAuthentication(io)`. Reutiliza `mobile_auth.js`, comprueba revocación Firebase y fija el UID verificado en `socket.data`.
+- **Pruebas ejecutadas:** `node --check mobile_socket_auth.js` y `node tests/mobile_auth.test.js`, ambas PASS. La suite incluye token válido, ausencia de token, rechazo del verificador, prevención de UID suplantado, registro exclusivo de namespace y `checkRevoked === true`.
+- **Causa del bloqueo:** no existe `dashboard/emergency-dashboard-master/server.js` en la rama de integración (fetch GitHub 404). No hay entrypoint real donde registrar el middleware ni ejecutar un handshake Socket.IO integrado.
+- **Decisión:** no crear un servidor improvisado ni afirmar que el namespace ya está protegido en runtime. El helper de registro queda listo para conectarse al entrypoint recuperado/adaptado.
+- **Siguiente acción:** recuperar/adaptar el servidor ejecutable y registrar el helper antes de los handlers/conexiones; validar handshake real con tokens Firebase de prueba. No usar credenciales reales en tests ni subir secretos.
