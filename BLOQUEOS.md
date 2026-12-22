@@ -179,3 +179,14 @@
 - **Decisión:** no importar el ZIP entero ni reemplazar las políticas de seguridad actuales. Integrar selectivamente el servidor y esquema tras mapear handlers, rutas y eventos; añadir pruebas de token ausente/válido/revocado, UID no confiable, roles/permisos y acceso HTTP. Restringir CORS y retirar credenciales de demostración.
 - **Validación:** inspección estática de ZIP. No se ejecutaron tests, build ni servidor.
 - **Dato necesario para cerrar:** completar el mapa de todos los handlers Socket.IO y rutas HTTP, identificar la fuente confiable de roles en el esquema de base de datos y definir migración sin importar la base de datos incluida.
+
+
+### Ampliación de B-2026-12-21-11 — mapa de handlers, rutas y persistencia
+
+- **Socket.IO heredado:** `/mobile` recibe `emergency_activated`, `emergency_resolved`, `location_update`, `emergency_cancelled`; `/dashboard` recibe `request_initial_data`, `emergency_resolve`, `emergency_cancel`, `emergency_attend`, `emergency_assign`, `simulate_emergency`, `emergency_comment`. Ningún listener aplica autenticación o RBAC.
+- **RBAC sin enforcement:** el mapa actual `DASHBOARD_MESSAGE_PERMISSIONS` cubre los siete eventos de Dashboard, pero el servidor heredado no importa ni ejecuta la política. Los mensajes móviles carecen de política de identidad/propiedad asociada a UID.
+- **HTTP sin enforcement:** diez rutas GET de emergencias, estadísticas, notificaciones y analítica no muestran middleware propio. `api_route_auth.js` actual tampoco está conectado a este servidor. Debe definirse permiso por ruta y autenticación efectiva antes de exponerlas.
+- **Roles sin fuente de verdad:** las tablas heredadas son `emergencies`, `location_history`, `notifications`; no hay tabla de usuarios/roles/asignaciones. Falta definir la fuente institucional autoritativa y el mecanismo de resolución de rol. No inferir roles desde payload ni añadir esquema improvisado.
+- **Defecto funcional adicional:** `simulate_emergency` pasa una variable `ws` no definida a `handleEmergencyActivated`; requerirá corrección y prueba si ese evento se conserva.
+- **Plan seguro:** primero middleware de handshake Firebase en `/mobile` y pruebas unitarias con verifier inyectado; después contrato de identidad/rol para `/dashboard`; posteriormente enforcement por evento y ruta, CORS restringido y pruebas integradas. No copiar `emergencies.db`.
+- **Estado:** sigue ABIERTO. No se modificó código funcional ni se ejecutaron pruebas en esta iteración.
