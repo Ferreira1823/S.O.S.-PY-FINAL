@@ -216,3 +216,13 @@
 - **Validación de handshake:** no ejecutable en el entorno actual. Node v22.16.0 está disponible, pero no se resuelven `socket.io`, `socket.io-client`, `express`, `cors` ni `sqlite3`. No se instaló ni se inventó una versión distinta de dependencias; no hubo handshake real.
 - **Siguiente requisito:** decidir e implementar autenticación y RBAC para `/dashboard` y los endpoints HTTP, definir origen(es) CORS permitidos y fuente institucional de roles. Después integrar el middleware Firebase móvil, corregir `ws` y ejecutar tests de handshake con dependencias fijadas.
 - **Regla:** no copiar el servidor heredado directamente, no habilitar endpoints abiertos y no declarar handshake PASS sin ejecución real.
+
+
+## Actualización — B-2026-12-21-12 / autoridad institucional de roles — 22/12/2026
+
+- **Decisión del usuario:** autorizado Firebase Custom Claims como fuente oficial de roles institucionales.
+- **Implementado:** `firebase_role.js` acepta exclusivamente `admin`, `supervisor`, `operator` y `viewer` desde el claim `role` de un token Firebase ya verificado. Claim ausente/desconocido devuelve `null`; nunca se usa un rol del payload HTTP/Socket.IO.
+- **Integración parcial:** `mobile_auth.js` devuelve el rol allowlisted junto con UID/email/exp después de verificar token con comprobación de revocación. Todavía no se ha conectado un middleware de Dashboard/HTTP ni el entrypoint ejecutable.
+- **Validación:** sintaxis de módulos y prueba aislada del resolver/verificador PASS. Suite completa y handshake/HTTP reales SIN EJECUTAR.
+- **Bloqueos restantes:** el entrypoint `server.js` sigue ausente en la rama; CORS aún no está restringido en un servidor integrado; falta aplicar el contrato a `/dashboard` y a las diez rutas HTTP; falta provisionar Custom Claims para usuarios institucionales mediante proceso administrativo seguro y verificable. No conceder acceso a usuarios sin claim válido.
+- **Estado:** fuente de roles definida; integración de runtime sigue ABIERTO. No declarar el backend protegido todavía.
