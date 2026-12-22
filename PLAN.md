@@ -463,3 +463,13 @@
 - El smoke test `51145513164` confirma fallo previo a la ejecución: job `157952048532`, `runner_id=0`, `runner_name` vacío, `steps=[]`, sin logs (`404 BlobNotFound`).
 - Hipótesis prioritaria a verificar en facturación del propietario: presupuesto/límite de gasto de Actions, uso incluido agotado o restricción de pago/cuenta. No está confirmada porque la conexión GitHub disponible no expone datos de facturación.
 - No se modificará el código Flutter/Android para intentar corregir este fallo de asignación.
+
+
+## Decisión operativa — cuenta colaboradora y presupuesto de Actions — 22/12/2026
+
+- Las operaciones de GitHub de esta iteración se realizan con la conexión `jorgefepa1996`, que tiene permiso `push` sobre `Ferreira1823/S.O.S.-PY-FINAL`.
+- Verificación actual del repositorio: propietario `Ferreira1823`, visibilidad privada, `jorgefepa1996` no es propietario ni administrador (`admin=false`, `push=true`).
+- Cambiar la cuenta que inicia un workflow no cambia el propietario al que GitHub imputa el uso de Actions en un repositorio privado. Por tanto, el saldo/presupuesto de Actions de `jorgefepa1996` no se puede asumir disponible para este repositorio mientras siga perteneciendo a `Ferreira1823`.
+- No se reintenta el smoke test: el run `51145513164` ya demostró `runner_id=0`, `steps=[]` y ausencia de logs. Repetirlo sin cambiar la condición de facturación/propiedad sería un reintento ciego.
+- La siguiente vía técnica para usar el presupuesto de la cuenta nueva es ejecutar el proyecto desde un repositorio cuyo propietario sea `jorgefepa1996` (mediante transferencia autorizada del repositorio o una copia/migración controlada). La conexión actual no tiene permisos de administración/transferencia; no se hará una transferencia, cambio de visibilidad ni copia destructiva sin autorización del propietario.
+- Hasta resolver esa condición, la compilación Android real sigue BLOQUEADA; no se declara Flutter/Dart validado.
