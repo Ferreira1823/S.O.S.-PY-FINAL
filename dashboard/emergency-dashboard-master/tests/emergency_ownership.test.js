@@ -31,7 +31,7 @@ const { migrateOwnerUid, getOwnedEmergency, updateOwnedEmergency, createOwnedEme
 
   let insertCall;
   const insertDb = { run(sql, params, cb) { insertCall = { sql, params }; cb.call({ lastID: 7 }, null); } };
-  assert.equal(await createOwnedEmergency(insertDb, 'INSERT INTO emergencies (id, status) VALUES (?, ?)', ['e-1', 'active'], 'uid-A'), 7);
+  assert.equal(await createOwnedEmergency(insertDb, 'INSERT INTO emergencies (id, status, owner_uid) VALUES (?, ?, ?)', ['e-1', 'active'], 'uid-A'), 7);
   assert.deepEqual(insertCall.params, ['e-1', 'active', 'uid-A']);
   await assert.rejects(() => createOwnedEmergency(insertDb, 'INSERT INTO emergencies (id) VALUES (?)', ['e-2'], null), /UID/);
   console.log('Emergency ownership tests: PASS');
