@@ -265,3 +265,11 @@
 - **Decisión:** no publicar un `server.js` que solo cambie CORS mientras deja expuestas rutas/eventos. No iniciar ni declarar operativo el servidor hasta cubrir estas superficies.
 - **Validación de esta iteración:** inspección estática de la rama y del entrypoint dentro del ZIP. No se modificó código de runtime ni se ejecutó servidor/handshake.
 - **Siguiente paso:** adaptación selectiva del entrypoint con auth/RBAC y CORS integrado; usar `DASHBOARD_CORS_ORIGINS` con orígenes reales configurados por el despliegue. No inventar dominios ni copiar `emergencies.db`.
+
+
+### Nota de precisión — parser Bearer Dashboard — 22/12/2026
+
+- La inspección directa posterior detectó que `dashboard_auth.js` aún conservaba el escape doble `\\S`, pese a una anotación previa que indicaba que ya estaba corregido. Esa anotación no reflejaba el contenido real publicado.
+- **Corregido ahora:** el patrón usa `\S+`; commit `e09e5fe6ab7d77e61be860586bafa6af7833b010`.
+- **Validación:** prueba directa del patrón con token válido iniciado en `s`, token corto y token con sufijo: PASS. La suite completa del middleware no se ejecutó.
+- Este defecto del parser queda corregido; permanece abierto el bloqueo de integrar autenticación/RBAC/CORS en el entrypoint ejecutable.
