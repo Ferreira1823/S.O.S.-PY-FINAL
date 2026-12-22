@@ -244,3 +244,12 @@
 - Validación local aislada del parser: PASS. No se ha validado el servidor integrado.
 - **Pendiente de configuración:** no hay una lista confirmada de orígenes web de producción/desarrollo en el repositorio. La integración debe usar una allowlist explícita por `DASHBOARD_CORS_ORIGINS` y fallar al arrancar si falta o contiene `*`; no se inventarán dominios ni se habilitará wildcard.
 - **Pendiente de integración:** el servidor y la base de datos siguen ausentes en la rama. La recuperación del servidor debe aplicar RBAC por evento y ruta, conectar `/mobile` con autenticación Firebase sin exigir rol institucional a ciudadanos, corregir el uso de `ws` indefinido y evitar exponer detalles internos de errores.
+
+
+## B-2026-12-22-13 — CORS requiere configuración explícita y conexión al runtime
+
+- **Estado:** PARCIALMENTE RESUELTO — política y pruebas implementadas; integración runtime bloqueada.
+- **Implementado:** `dashboard/emergency-dashboard-master/cors_policy.js` valida `DASHBOARD_CORS_ORIGINS` como allowlist explícita de orígenes HTTP(S) canónicos. La configuración ausente/vacía, wildcard, origen opaco, URL con path/credenciales/query/fragmento, duplicados o entradas vacías lanza error para impedir arranque con política insegura.
+- **Comportamiento:** origen listado → permitido; origen externo → denegado por callback; petición sin `Origin` → permitida como no-CORS (la autenticación sigue siendo obligatoria). No se configura wildcard ni credenciales CORS.
+- **Validación ejecutada:** `node --check` en módulo y test, más suite aislada `tests/cors_policy.test.js`: PASS.
+- **Bloqueo restante:** no hay `dashboard/emergency-dashboard-master/server.js` en la rama y no se conocen los orígenes reales de producción/desarrollo. El helper no está conectado a Express ni Socket.IO. Antes de arrancar el backend habrá que configurar la variable con los orígenes exactos y conectar el callback a ambos servidores; sin variable válida el helper falla cerrado.
