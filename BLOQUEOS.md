@@ -115,3 +115,15 @@
 - La falla se produce antes de ejecutar comandos. Por lo tanto, no hay evidencia de que modificar el código, las dependencias o el YAML vaya a corregir el problema; tampoco hay endpoint/permisos disponibles en la conexión actual para cambiar límites de Actions o reparar el aprovisionamiento del lado de GitHub.
 - **Estado:** B-2026-12-21-08 continúa ABIERTO. No repetir runs por commits documentales ni hacer reruns sin cambio observable. No contratar ni registrar runners propios como supuesto arreglo.
 - **Validaciones aún pendientes:** cinco pruebas PIN, `flutter analyze`, backend/database y builds. Todas siguen SIN EJECUTAR.
+
+
+### Seguimiento confirmado — workflow #354 (22/12/2026 UTC)
+
+- Run ID: `50905961582`, commit `e94e6fb89807d5e204cb94536daa73c32ba88307`, intento 3.
+- Consulta actual de jobs: los cuatro (`backend-and-database`, `flutter-static-validation`, `police-android-debug-build`, `police-ios-no-codesign-build`) terminaron `failure`.
+- La respuesta disponible devuelve `steps=null` y `logs_url=null` para los cuatro jobs. La descarga de logs ya había respondido 404 BlobNotFound. Esta interfaz no expone en esta respuesta los campos completos de runner; por ello no se vuelve a afirmar un `runner_id=0` para este run sin evidencia visible.
+- Resultado: no hay evidencia de que haya arrancado Flutter, Node, SQLite, Gradle o Xcode. Tampoco hay evidencia suficiente para identificar la causa raíz ni para corregirla desde el YAML.
+- El workflow mantiene un defecto independiente de disparadores: filtra la rama `integración/**` (con tilde), mientras la rama de integración real es `integration/backend-monitoring-e2e-2026-12-21` (sin tilde). Esto puede impedir disparos por push a la rama real; **no explica** el fallo de jobs del run #354, que se originó por `pull_request`. Se deja para una tarea atómica separada.
+- No se inicia otro rerun ni se modifica el workflow en esta iteración. El siguiente paso para resolver el aprovisionamiento requiere investigación de GitHub Support sobre el run #354 y los runs previos #342–#343, con labels `ubuntu-latest`/`macos-latest`, jobs fallidos antes de pasos y ausencia de logs.
+- Las herramientas conectadas permiten inspeccionar y reintentar runs, pero no exponen la administración de Actions/billing ni la apertura de casos de soporte. No se puede afirmar que el runner esté reparado desde esta sesión.
+- Las pruebas PIN, `flutter analyze`, backend/database y builds siguen sin ejecutar. Mantener cerrada la puerta de calidad hasta obtener un job que arranque y produzca logs.
