@@ -3,11 +3,11 @@ on:
   push:
     branches:
       - main
-      - 'integración/**'
+      - 'integration/**'
   pull_request:
     branches:
       - main
-      - 'integración/**'
+      - 'integration/**'
   workflow_dispatch:
 
 permissions:
@@ -111,7 +111,7 @@ jobs:
         run: |
           flutter pub get
           flutter build ios --no-codesign
-          ditto -c -k --sequesterRsrc --keyParent build/ios/iphoneos/Runner.app Runner-ios-no-signing.zip
+          ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app Runner-ios-no-signing.zip
 
       - name: Cargar paquete de aplicación policial para iOS
         if: success()
