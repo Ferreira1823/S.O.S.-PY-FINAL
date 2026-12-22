@@ -226,3 +226,12 @@
 - **Validación:** sintaxis de módulos y prueba aislada del resolver/verificador PASS. Suite completa y handshake/HTTP reales SIN EJECUTAR.
 - **Bloqueos restantes:** el entrypoint `server.js` sigue ausente en la rama; CORS aún no está restringido en un servidor integrado; falta aplicar el contrato a `/dashboard` y a las diez rutas HTTP; falta provisionar Custom Claims para usuarios institucionales mediante proceso administrativo seguro y verificable. No conceder acceso a usuarios sin claim válido.
 - **Estado:** fuente de roles definida; integración de runtime sigue ABIERTO. No declarar el backend protegido todavía.
+
+
+## Actualización — middleware Dashboard HTTP/Socket.IO — 22/12/2026
+
+- **Implementado en rama:** `dashboard/emergency-dashboard-master/dashboard_auth.js` y `tests/dashboard_auth.test.js`.
+- **Contrato:** Firebase ID token verificado con revocation check; rol institucional solo desde Custom Claim firmado `role`; roles permitidos `admin`, `supervisor`, `operator`, `viewer`. Token ausente/inválido → 401; rol ausente/desconocido → 403; permiso RBAC insuficiente → 403.
+- **Validación aislada:** sintaxis Node y casos de auth/RBAC PASS con verifier falso. No equivale a handshake Socket.IO ni petición Express reales.
+- **Pendiente/bloqueante:** `server.js` no existe todavía en la rama. El helper no está conectado al runtime; ninguna de las diez rutas HTTP ni el namespace `/dashboard` debe considerarse protegido por este commit. CORS sigue sin allowlist integrada.
+- **Siguiente:** adaptar entrypoint heredado y conectar middleware a todas las rutas/eventos, definir CORS allowlist y probar con dependencias del proyecto instaladas/fijadas. No copiar la base de datos real del ZIP ni publicar el servidor hasta cubrir todas las superficies.
