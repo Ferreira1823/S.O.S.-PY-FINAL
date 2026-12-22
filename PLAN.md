@@ -385,3 +385,12 @@
 - **Configuración pendiente de despliegue:** no hay orígenes reales confirmados para `DASHBOARD_CORS_ORIGINS`. El código debe fallar cerrado si falta la variable; no se inventan dominios.
 - Próxima tarea atómica: diseñar e implementar migración compatible de `owner_uid`, persistencia y comprobación de titularidad para mensajes móviles, con pruebas de aislamiento entre UIDs. Después se adapta el entrypoint con auth/RBAC/CORS y `allowRequest` WebSocket.
 - Validación de esta iteración: inspección estática del ZIP y de los helpers actuales. No se ejecutó servidor, SQLite, Express ni handshake Socket.IO; no se declara integración PASS.
+
+
+## Iteración: primitivas de titularidad por UID — 22/12/2026
+
+- Añadido `dashboard/emergency-dashboard-master/emergency_ownership.js` con migración idempotente `owner_uid`, consulta `id + owner_uid`, actualización SQL condicionada por ambos campos e inserción que exige incluir `owner_uid` y recibe el UID verificado como último parámetro.
+- Añadido `tests/emergency_ownership.test.js`: migración única, lectura por titular, rechazo de UID ausente, update que no afecta filas ajenas y creación con UID obligatorio.
+- Validación ejecutada: `node --check` del módulo y test; `node tests/emergency_ownership.test.js`: PASS. Prueba SQLite independiente con Python: migración de esquema legado, fila histórica sin titular, lectura y mutación aisladas por UID: PASS.
+- Publicado en la rama de integración. No se restauró ni conectó aún `database.js`/`server.js`; estas primitivas todavía no están llamadas por los handlers móviles. No declarar la protección runtime activa.
+- Próxima tarea: integrar estas primitivas en la capa SQLite y en `emergency_activated`, `emergency_resolved`, `emergency_cancelled` y `location_update`, usando exclusivamente `socket.data.uid`; luego probar el flujo de extremo a extremo.
