@@ -329,3 +329,15 @@
 - Decisión: no reconstruir ni truncar manualmente el archivo de 25 KB, porque podría perder métodos existentes de la capa de datos. No crear un `database.js` incompleto ni declarar la publicación.
 - Los cuatro handlers móviles NO se modifican todavía: requieren la capa de datos publicada y verificada para usar `socket.data.uid` en creación, lectura y mutaciones.
 - Próximo paso bloqueado: habilitar un canal de carga del archivo local a la rama de integración (por ejemplo, Git push desde un entorno autenticado o carga del archivo como adjunto accesible para la integración). Después verificar SHA remoto y ejecutar pruebas reales; solo entonces adaptar los cuatro handlers.
+
+
+## B-2026-12-22-01 — Validación de arranque e integración del servidor
+
+- **Estado:** PARCIALMENTE RESUELTO; el servidor y los cuatro handlers fueron publicados en la rama de integración, pero no están desplegados.
+- El namespace móvil exige Firebase ID token y el middleware fija `socket.data.uid` desde el token verificado. Los cuatro handlers usan ese UID para crear, leer y mutar emergencias; no confían en UID recibido en el payload.
+- **Configuración pendiente:** `DASHBOARD_CORS_ORIGINS` debe contener la lista exacta de orígenes HTTP(S) autorizados para el Dashboard. El helper rechaza wildcard, duplicados, valores vacíos y orígenes no canónicos. No se inventan dominios.
+- **Validación pendiente:** ejecutar instalación reproducible y prueba de integración con `sqlite3` Node real, además de smoke test de Firebase para los namespaces HTTP/Socket.IO.
+- **Seguridad pendiente:** revisar autorización RBAC por operación del namespace Dashboard; el middleware actual valida identidad y rol permitido, pero eso no demuestra que cada evento administrativo exija el permiso mínimo correspondiente.
+- **Incidencia heredada por revisar:** la fuente maestra contiene una referencia a `ws` en el flujo de simulación del Dashboard; no se corrigió en esta iteración para mantener el cambio acotado.
+- **Validación realizada:** sintaxis Node y test de contrato estático de los cuatro handlers PASS. No se afirma prueba E2E ni arranque real.
+- **Regla:** no desplegar ni fusionar hasta resolver los puntos anteriores y revisar el diff completo.
