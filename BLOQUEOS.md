@@ -306,3 +306,15 @@
 - **Limitación operativa:** las acciones GitHub disponibles escriben contenido que debe entregarse explícitamente; no existe una acción expuesta que lea directamente los archivos del contenedor de trabajo. No se debe reemplazar el archivo original de 713 líneas por una reconstrucción parcial ni afirmar que se publicó.
 - **Decisión:** mantener el servidor sin habilitar. No conectar handlers móviles mientras la capa de datos con titularidad no esté publicada y revisada.
 - **Siguiente tarea atómica:** establecer una vía verificable para transferir el archivo íntegro a la rama de integración, conservar el resto de los métodos de base de datos y repetir la validación. Después se abordarán los handlers.
+
+
+## B-2026-12-22-16 — transferencia íntegra de database.js a GitHub
+
+- **Estado:** ABIERTO — bloquea publicación y conexión de handlers.
+- **Artefacto local:** `/tmp/sospy-src/emergency-dashboard-master/database.js`, 755 líneas; test asociado `/tmp/sospy-src/emergency-dashboard-master/tests/database_ownership.test.js`.
+- **Validación local repetida:** sintaxis de ambos archivos PASS; prueba de contrato PASS con adaptador SQLite simulado. No se ejecutó con el paquete `sqlite3` real.
+- **Estado remoto:** la rama `integration/backend-monitoring-e2e-2026-12-21` no contiene aún `dashboard/emergency-dashboard-master/database.js` ni `server.js`.
+- **Causa concreta:** las acciones GitHub disponibles aceptan el contenido del archivo como argumento de texto, pero no pueden leer la ruta del archivo del contenedor. No existe una acción de carga desde el filesystem local en la integración disponible. Transferir manualmente el contenido completo de 755 líneas por argumento no es una vía fiable; no se publicará un archivo truncado ni una reimplementación incompleta.
+- **Impacto:** los cuatro handlers móviles permanecen sin cambios; no se debe habilitar el servidor.
+- **Próximo paso atómico:** obtener un mecanismo de transferencia de archivo completo hacia GitHub. Tras publicar, verificar SHA y recuperar el archivo remoto para comprobar integridad; recién entonces conectar los cuatro handlers con UID obtenido exclusivamente de `socket.data.uid`.
+- **Seguridad:** `main` intacta; no hubo merge ni despliegue.
