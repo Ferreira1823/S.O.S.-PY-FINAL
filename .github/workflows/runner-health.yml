@@ -1,4 +1,4 @@
-name: SOSPY runner health diagnostic
+name: SOSPY runner health diagnostic — controlled smoke test
 
 on:
   push:
