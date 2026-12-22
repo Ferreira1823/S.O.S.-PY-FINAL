@@ -127,3 +127,11 @@
 - No se inicia otro rerun ni se modifica el workflow en esta iteración. El siguiente paso para resolver el aprovisionamiento requiere investigación de GitHub Support sobre el run #354 y los runs previos #342–#343, con labels `ubuntu-latest`/`macos-latest`, jobs fallidos antes de pasos y ausencia de logs.
 - Las herramientas conectadas permiten inspeccionar y reintentar runs, pero no exponen la administración de Actions/billing ni la apertura de casos de soporte. No se puede afirmar que el runner esté reparado desde esta sesión.
 - Las pruebas PIN, `flutter analyze`, backend/database y builds siguen sin ejecutar. Mantener cerrada la puerta de calidad hasta obtener un job que arranque y produzca logs.
+
+
+### Actualización — workflow de integración corregido (21/12/2026)
+
+- **Defectos del workflow corregidos en la rama activa:** filtros de rama cambiados de `integración/**` a `integration/**`; opción de empaquetado iOS cambiada de `--keyParent` a `--keepParent`.
+- **Verificación:** el archivo real tenía indentación correcta en todos los jobs; no se modificó. Se comprobaron las sustituciones y la estructura de los jobs mediante validación textual.
+- **Estado de este defecto:** RESUELTO en el YAML publicado. Referencia de commit: 0890fce77eb064be259248375de0413ea074b13c.
+- **No confundir con B-2026-12-21-08:** el bloqueo de aprovisionamiento de GitHub-hosted runners sigue ABIERTO. No se ejecutó ningún job como parte de esta corrección, por lo que no hay evidencia de que Actions haya quedado operativo ni de que tests/builds pasen.
