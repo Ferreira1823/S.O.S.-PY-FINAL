@@ -429,3 +429,16 @@
 - Validación ejecutada sobre la adaptación: `node --check database.js` PASS y `node tests/database_ownership.test.js` PASS (adaptador SQLite simulado; no equivale a integración con SQLite real).
 - La capa de datos exige UID verificado para crear emergencias y expone lectura/actualización condicionadas por `owner_uid`.
 - **Pendiente:** conectar los cuatro eventos móviles al UID autenticado. La rama todavía no contiene `server.js`; la única fuente disponible es el entrypoint legacy del ZIP, que debe adaptarse antes de publicarse porque usa CORS abierto y no registra autenticación Firebase en los namespaces.
+
+
+## Iteración completada: servidor y handlers móviles con UID autenticado — 22/12/2026
+
+- Recuperada la fuente ejecutable del ZIP maestro y publicada como `dashboard/emergency-dashboard-master/server.js` en la rama de integración.
+- Integrado el middleware Firebase del namespace `/mobile` antes de aceptar conexiones; el UID se obtiene exclusivamente de `socket.data.uid`.
+- Los cuatro eventos móviles se despachan pasando el socket autenticado: `emergency_activated`, `emergency_resolved`, `location_update` y `emergency_cancelled`.
+- Activación persiste `ownerUid` desde `socket.data.uid`. Resolución, ubicación y cancelación leen por `getOwnedEmergency(id, verifiedUid)` y mutan por `updateOwnedEmergency(emergency, verifiedUid)`, cuyo UPDATE vuelve a incluir `owner_uid` en el WHERE.
+- El cache en memoria no se usa para autorizar operaciones móviles. La ruta administrativa del Dashboard conserva su flujo separado.
+- CORS abierto fue eliminado del servidor: Express y Socket.IO usan `DASHBOARD_CORS_ORIGINS`; también se conectó autenticación Firebase al namespace `/dashboard` y a `/api`.
+- Añadido `tests/mobile_handlers_ownership.test.js`. Validación local: `node --check server.js`, `node --check tests/mobile_handlers_ownership.test.js` y `node tests/mobile_handlers_ownership.test.js`: PASS.
+- Publicación: server commit `a2c26bec7085c2d27134f70fef1870748d2e5abb`; test commit `983ca9518a4d2d1904c66595e4d45c310c44adcd`. Los archivos fueron consultados nuevamente en GitHub.
+- **No equivale a despliegue ni a prueba integrada:** faltan configuración real de orígenes CORS, prueba SQLite Node real, smoke test con Firebase y revisión de permisos por evento del Dashboard.
