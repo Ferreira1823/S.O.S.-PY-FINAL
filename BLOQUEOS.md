@@ -296,3 +296,13 @@
 - **Importante:** los registros históricos reciben `owner_uid = NULL` y quedan sin acceso móvil por titularidad; no se inventa un propietario retroactivo.
 - **Pendiente:** `database.js` y `server.js` siguen ausentes de la rama; el helper no está conectado al runtime. No habilitar `/mobile` ni afirmar que las mutaciones móviles están protegidas hasta integrar y probar todos los handlers con `socket.data.uid`.
 - **Siguiente paso:** recuperar la capa de datos del ZIP e integrar la migración y los métodos de propiedad; adaptar handlers móviles para crear con UID autenticado y usar operaciones scoped en toda mutación.
+
+
+## B-2026-12-22-16 — Publicación de adaptación local de database.js pendiente
+
+- **Estado:** ABIERTO — la adaptación no forma parte todavía de la rama de GitHub.
+- **Hecho comprobado:** la copia de trabajo existe en `/tmp/sospy-src/emergency-dashboard-master/database.js` (25.368 bytes, 755 líneas) y su prueba local en `tests/database_ownership.test.js` (2.114 bytes, 50 líneas). El directorio de trabajo no es un checkout Git.
+- **Validación disponible:** sintaxis Node y prueba de contrato con adaptador SQLite simulado reportadas PASS en la iteración anterior. No hay validación con `sqlite3` Node real.
+- **Limitación operativa:** las acciones GitHub disponibles escriben contenido que debe entregarse explícitamente; no existe una acción expuesta que lea directamente los archivos del contenedor de trabajo. No se debe reemplazar el archivo original de 713 líneas por una reconstrucción parcial ni afirmar que se publicó.
+- **Decisión:** mantener el servidor sin habilitar. No conectar handlers móviles mientras la capa de datos con titularidad no esté publicada y revisada.
+- **Siguiente tarea atómica:** establecer una vía verificable para transferir el archivo íntegro a la rama de integración, conservar el resto de los métodos de base de datos y repetir la validación. Después se abordarán los handlers.
