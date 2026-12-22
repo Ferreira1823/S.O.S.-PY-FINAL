@@ -253,3 +253,15 @@
 - **Comportamiento:** origen listado → permitido; origen externo → denegado por callback; petición sin `Origin` → permitida como no-CORS (la autenticación sigue siendo obligatoria). No se configura wildcard ni credenciales CORS.
 - **Validación ejecutada:** `node --check` en módulo y test, más suite aislada `tests/cors_policy.test.js`: PASS.
 - **Bloqueo restante:** no hay `dashboard/emergency-dashboard-master/server.js` en la rama y no se conocen los orígenes reales de producción/desarrollo. El helper no está conectado a Express ni Socket.IO. Antes de arrancar el backend habrá que configurar la variable con los orígenes exactos y conectar el callback a ambos servidores; sin variable válida el helper falla cerrado.
+
+
+## B-2026-12-22-14 — No conectar CORS a un entrypoint heredado sin proteger
+
+- **Estado:** ABIERTO — bloquea habilitar el backend real.
+- **Estado de rama comprobado:** `dashboard/emergency-dashboard-master/server.js` y `database.js` no existen en la rama de integración. El ZIP maestro contiene ambos archivos, pero su `server.js` no puede copiarse directamente.
+- **Hallazgos de la fuente original:** CORS wildcard en Express y Socket.IO; diez rutas HTTP sin autenticación; namespaces `/dashboard` y `/mobile` sin middleware de autenticación; el servidor no conecta los helpers Firebase/RBAC actuales.
+- **Requisito técnico CORS:** Express debe usar el callback de la política en `cors({ origin })`. Socket.IO debe usar el callback en `cors.origin` para polling HTTP y un `allowRequest(req, callback)` que consulte `Origin` con la misma allowlist para rechazar handshakes WebSocket no permitidos. El callback CORS por sí solo no filtra el transporte WebSocket.
+- **Requisito de seguridad antes de escuchar:** conectar Firebase auth al namespace `/mobile`; conectar Firebase auth y rol institucional al namespace `/dashboard`; aplicar permisos RBAC por cada uno de los siete eventos Dashboard; exigir auth y permiso específico en las diez rutas HTTP; no confiar en UID/rol del cliente; corregir el handler heredado `simulate_emergency` que referencia `ws` no definido.
+- **Decisión:** no publicar un `server.js` que solo cambie CORS mientras deja expuestas rutas/eventos. No iniciar ni declarar operativo el servidor hasta cubrir estas superficies.
+- **Validación de esta iteración:** inspección estática de la rama y del entrypoint dentro del ZIP. No se modificó código de runtime ni se ejecutó servidor/handshake.
+- **Siguiente paso:** adaptación selectiva del entrypoint con auth/RBAC y CORS integrado; usar `DASHBOARD_CORS_ORIGINS` con orígenes reales configurados por el despliegue. No inventar dominios ni copiar `emergencies.db`.
