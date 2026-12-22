@@ -361,3 +361,13 @@
 - **Hipótesis prioritaria, no confirmada:** presupuesto/límite de gasto de Actions alcanzado, minutos incluidos agotados o restricción de facturación/cuenta del propietario.
 - **Dato no accesible desde esta conexión:** consumo, presupuesto, límite de gasto y estado del medio de pago del propietario. La conexión de GitHub disponible permite administrar código/Actions, pero no consultar facturación.
 - **Siguiente acción necesaria:** revisar desde la cuenta propietaria `Ferreira1823` el apartado Settings → Billing & licensing → Budgets and alerts / Actions usage; verificar presupuesto de Actions, límite de gasto, uso incluido y estado de pago. No cambiar código de la aplicación hasta recuperar un runner.
+
+
+## Decisión operativa — cuenta colaboradora y presupuesto de Actions — 22/12/2026
+
+- Las operaciones de GitHub de esta iteración se realizan con la conexión `jorgefepa1996`, que tiene permiso `push` sobre `Ferreira1823/S.O.S.-PY-FINAL`.
+- Verificación actual del repositorio: propietario `Ferreira1823`, visibilidad privada, `jorgefepa1996` no es propietario ni administrador (`admin=false`, `push=true`).
+- Cambiar la cuenta que inicia un workflow no cambia el propietario al que GitHub imputa el uso de Actions en un repositorio privado. Por tanto, el saldo/presupuesto de Actions de `jorgefepa1996` no se puede asumir disponible para este repositorio mientras siga perteneciendo a `Ferreira1823`.
+- No se reintenta el smoke test: el run `51145513164` ya demostró `runner_id=0`, `steps=[]` y ausencia de logs. Repetirlo sin cambiar la condición de facturación/propiedad sería un reintento ciego.
+- La siguiente vía técnica para usar el presupuesto de la cuenta nueva es ejecutar el proyecto desde un repositorio cuyo propietario sea `jorgefepa1996` (mediante transferencia autorizada del repositorio o una copia/migración controlada). La conexión actual no tiene permisos de administración/transferencia; no se hará una transferencia, cambio de visibilidad ni copia destructiva sin autorización del propietario.
+- Hasta resolver esa condición, la compilación Android real sigue BLOQUEADA; no se declara Flutter/Dart validado.
