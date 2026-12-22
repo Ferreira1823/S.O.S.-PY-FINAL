@@ -135,3 +135,11 @@
 - **Verificación:** el archivo real tenía indentación correcta en todos los jobs; no se modificó. Se comprobaron las sustituciones y la estructura de los jobs mediante validación textual.
 - **Estado de este defecto:** RESUELTO en el YAML publicado. Referencia de commit: 0890fce77eb064be259248375de0413ea074b13c.
 - **No confundir con B-2026-12-21-08:** el bloqueo de aprovisionamiento de GitHub-hosted runners sigue ABIERTO. No se ejecutó ningún job como parte de esta corrección, por lo que no hay evidencia de que Actions haya quedado operativo ni de que tests/builds pasen.
+
+
+### Seguimiento posterior a la corrección — workflow #355 (21/12/2026)
+
+- La corrección del workflow se disparó automáticamente por `push` al commit `0890fce77eb064be259248375de0413ea074b13c`; esto confirma que el filtro de rama ya permite iniciar el workflow.
+- Run #355, ID `50936349640`: los cuatro jobs (`police-ios-no-codesign-build`, `backend-and-database`, `police-android-debug-build`, `flutter-static-validation`) terminaron `failure`.
+- La respuesta disponible no incluye `logs_url` ni `steps` para ninguno de los cuatro jobs. No hay evidencia de que los comandos hayan empezado ni de un error de compilación/test. La respuesta tampoco incluye los campos de runner; no se atribuye una causa concreta.
+- Resultado: queda confirmada la corrección del disparador de rama, pero **no** la recuperación de GitHub-hosted runners. B-2026-12-21-08 permanece ABIERTO. No hacer rerun ciego.
