@@ -235,3 +235,14 @@
 - Run #355, ID `50936349640`: los cuatro jobs (`police-ios-no-codesign-build`, `backend-and-database`, `police-android-debug-build`, `flutter-static-validation`) terminaron `failure`.
 - La respuesta disponible no incluye `logs_url` ni `steps` para ninguno de los cuatro jobs. No hay evidencia de que los comandos hayan empezado ni de un error de compilación/test. La respuesta tampoco incluye los campos de runner; no se atribuye una causa concreta.
 - Resultado: queda confirmada la corrección del disparador de rama, pero **no** la recuperación de GitHub-hosted runners. B-2026-12-21-08 permanece ABIERTO. No hacer rerun ciego.
+
+
+## Inspección de configuración del Dashboard y autenticación — 21/12/2026
+
+- Se inspeccionó la rama activa y el ZIP original. La rama no contiene `lib/screens/dashboard_config_screen.dart`; la fuente existe únicamente en `panic_button_flutter-master.zip`.
+- La pantalla original lee y guarda `dashboardToken` mediante `StorageService.saveDashboardConfig`. En la fuente heredada, el token se persiste en SharedPreferences sin cifrado.
+- El `ConnectivityService` actual no consume ese token: abre Socket.IO en `$currentUrl/mobile` y envía `firebaseIdToken` obtenido de FirebaseAuth mediante `setAuth`.
+- La versión de `server.js` del ZIP del Dashboard no contiene referencias a Firebase, JWT, handshake auth ni token. No se puede acreditar que sea compatible con el contrato actual de la app; además, BLOQUEOS.md ya registra que ese entrypoint heredado no debe copiarse por sus problemas de seguridad.
+- **Decisión:** no restaurar todavía la pantalla ni reintroducir el token API heredado. No cambiar el almacenamiento hasta definir el contrato real de autenticación del backend que se vaya a integrar.
+- **Siguiente tarea:** revisar los módulos backend auxiliares de autenticación/autorización presentes en la rama y establecer el contrato Socket.IO/HTTP compatible con Firebase ID token y roles antes de diseñar la pantalla de configuración.
+- Validación: inspección estática de los archivos y fuentes ZIP; no se ejecutaron tests ni builds.
