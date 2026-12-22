@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { createFirebaseTokenVerifier } = require('../mobile_auth');
 const {
   createMobileSocketAuthMiddleware,
   registerMobileSocketAuthentication
@@ -22,7 +23,7 @@ async function invoke(middleware, socket) {
   const realVerifier = createFirebaseTokenVerifier({
     auth: { verifyIdToken: async (_token, checkRevoked) => {
       revokedCheck = checkRevoked;
-      return { uid: 'revocation-checked-user', exp: 1900000001 };
+      return { uid: 'revocation-checked-user', exp: 1900000001, role: 'supervisor' };
     } }
   });
   const revocationMiddleware = createMobileSocketAuthMiddleware({ verifyFirebaseIdToken: realVerifier });
@@ -30,6 +31,17 @@ async function invoke(middleware, socket) {
   assert.equal(await invoke(revocationMiddleware, revocationSocket), undefined);
   assert.equal(revokedCheck, true, 'Firebase revocation checking must remain enabled');
   assert.equal(revocationSocket.data.uid, 'revocation-checked-user');
+
+  const roleVerifier = createFirebaseTokenVerifier({
+    auth: { verifyIdToken: async () => ({ uid: 'role-user', role: 'operator' }) }
+  });
+  assert.deepEqual(await roleVerifier('v'.repeat(30)), {
+    uid: 'role-user', email: null, exp: undefined, role: 'operator'
+  });
+  const unknownRoleVerifier = createFirebaseTokenVerifier({
+    auth: { verifyIdToken: async () => ({ uid: 'unknown-role-user', role: 'root' }) }
+  });
+  assert.equal((await unknownRoleVerifier('w'.repeat(30))).role, null);
 
   let verifiedToken;
   const middleware = createMobileSocketAuthMiddleware({
