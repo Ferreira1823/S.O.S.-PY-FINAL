@@ -246,3 +246,17 @@
 - **Decisión:** no restaurar todavía la pantalla ni reintroducir el token API heredado. No cambiar el almacenamiento hasta definir el contrato real de autenticación del backend que se vaya a integrar.
 - **Siguiente tarea:** revisar los módulos backend auxiliares de autenticación/autorización presentes en la rama y establecer el contrato Socket.IO/HTTP compatible con Firebase ID token y roles antes de diseñar la pantalla de configuración.
 - Validación: inspección estática de los archivos y fuentes ZIP; no se ejecutaron tests ni builds.
+
+
+## Auditoría del contrato de autenticación app ciudadana ↔ Dashboard — 21/12/2026
+
+- Se inspeccionaron `mobile_auth.js`, `authz.js`, `api_route_auth.js`, `mobile_message_queue.js`, `evidence_preview_token.js`, sus pruebas disponibles, `package.json` y la estructura completa visible de `dashboard/emergency-dashboard-master`.
+- `mobile_auth.js` implementa verificación de Firebase ID tokens con Firebase Admin y revocación (`verifyIdToken(token, true)`); deriva UID/email/exp del token verificado. Admite credenciales de servicio por variable de entorno o Application Default Credentials. No se encontró una prueba `tests/mobile_auth.test.js` en la rama.
+- `authz.js` define roles/permisos y mapeo de tipos de mensajes a permisos. La prueba `tests/authz.test.js` valida la matriz en forma aislada, no el enforcement en un servidor real.
+- `api_route_auth.js` excluye rutas móviles y de preview del middleware HMAC general, comentando que cada una posee autenticación propia. No se encontró en la rama el servidor/routing que pruebe ese supuesto.
+- `mobile_message_queue.js` serializa mensajes por socket; no autentica por sí mismo.
+- El cliente Flutter actual conecta a `/mobile` y envía `firebaseIdToken` en Socket.IO `auth`. Contrato previsto: servidor verifica token, fija UID derivado en `socket.data`, y autoriza cada operación usando identidad/rol obtenidos del backend, nunca UID del payload.
+- **Hallazgo bloqueante:** el directorio actual no contiene `server.js`, `database.js`, handlers de Socket.IO, rutas HTTP ni frontend del Dashboard; `package.json` declara scripts que dependen de `server.js`, y `verify-backend-acceptance.sh` detiene con NO-GO si faltan `server.js`/ `database.js`. Por ello no se puede demostrar que `mobile_auth.js`, RBAC o los bypass de rutas estén conectados y aplicados.
+- **Decisión:** no crear un servidor improvisado ni restaurar el token API heredado. La integración debe incorporar/revisar el backend ejecutable real, cablear Firebase Admin al handshake Socket.IO y a rutas HTTP, resolver roles desde almacenamiento confiable y exigir permisos en cada handler. Las rutas excluidas del HMAC deben demostrar autenticación propia.
+- No se ejecutaron pruebas ni builds en esta iteración. La evidencia de pruebas previas de módulos aislados no equivale a una prueba integrada.
+- **Siguiente tarea:** recuperar/inspeccionar la fuente maestra del backend ejecutable y su base de datos, comparar con los módulos de política actuales y preparar una integración selectiva sin secretos ni datos operativos.
