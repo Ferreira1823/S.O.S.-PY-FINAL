@@ -287,3 +287,15 @@
 - **Hallazgo de regresión adicional:** el caso `simulate_emergency` invoca `handleEmergencyActivated(data, ws)`, pero el identificador `ws` no está definido en ese ámbito; la rama no debe trasladar ese handler sin corregirlo y cubrirlo con prueba.
 - No se modificó código funcional en esta tarea de mapeo. No se ejecutaron tests, build ni servidor.
 - **Siguiente tarea atómica propuesta:** diseñar y probar el middleware reusable de autenticación Socket.IO para Firebase en `/mobile`, usando `createFirebaseTokenVerifier`, sin aún habilitar rutas ni modificar handlers de negocio.
+
+
+## Iteración implementada: middleware Firebase para Socket.IO /mobile — 21/12/2026
+
+- Añadido `dashboard/emergency-dashboard-master/mobile_socket_auth.js`, que exporta middleware Socket.IO y un helper para registrarlo exclusivamente en el namespace `/mobile`.
+- Reutiliza `createFirebaseTokenVerifier` desde `mobile_auth.js`; conserva la comprobación de revocación de Firebase (`verifyIdToken(token, true)`).
+- El middleware lee `handshake.auth.firebaseIdToken`, rechaza tokens ausentes/malformados o fallidos y fija `socket.data.uid` únicamente con el UID devuelto por Firebase. Ignora cualquier UID enviado por el cliente y no filtra detalles internos de autenticación.
+- Añadido `tests/mobile_auth.test.js`; cubre autenticación válida, comprobación de revocación, ausencia de token, rechazo del verificador, resistencia a UID suplantado y registro en `/mobile`.
+- Validación local ejecutada: `node --check mobile_socket_auth.js` PASS; `node tests/mobile_auth.test.js` PASS. No se ejecutó un servidor Socket.IO real ni una prueba con Firebase/credenciales reales.
+- **Límite de integración:** la rama no contiene `dashboard/emergency-dashboard-master/server.js`; por tanto, el helper queda implementado y probado, pero todavía no está conectado al arranque real del servidor. No se inventó ni creó un entrypoint sustituto.
+- Commits publicados: `b67d3e0d66ea9d21382cfcba378bc8201a372844`, `3d11ea73783bf02db007c1b939a8768935a02294`, `aebddafb212c6b5eaec6f35aa04f96c4c9d2a42c`.
+- **Próxima tarea:** recuperar/adaptar el entrypoint ejecutable y registrar `registerMobileSocketAuthentication(io)` antes de aceptar conexiones; después probar handshake real con token válido, ausente y revocado.
