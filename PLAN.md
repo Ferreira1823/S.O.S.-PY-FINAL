@@ -403,3 +403,13 @@
 - Validación local informada y conservada: `node --check` del módulo y test; `tests/database_ownership.test.js` PASS con adaptador SQLite simulado. No se ejecutó contra el paquete sqlite3 Node real.
 - La adaptación local todavía no está publicada en la rama. No se declara integrada.
 - Siguiente paso: trasladar y revisar el archivo completo en la rama de integración; después adaptar los cuatro handlers móviles para usar exclusivamente `socket.data.uid` y las operaciones de titularidad. No habilitar el runtime antes de cubrir todas las rutas y eventos con auth/RBAC/CORS.
+
+
+## Iteración 22/12/2026 — publicación de database.js detenida por transferencia
+
+- Se recuperó la adaptación local completa de `database.js` (755 líneas) desde el trabajo previo; no se sustituyó por una versión abreviada.
+- Validación repetida en el entorno local: `node --check database.js` PASS; `node --check tests/database_ownership.test.js` PASS; `node tests/database_ownership.test.js` PASS con adaptador SQLite simulado.
+- Confirmado que la rama de integración aún no contiene `dashboard/emergency-dashboard-master/database.js` ni el entrypoint `server.js`.
+- La integración GitHub disponible permite crear blobs/archivos pasando el contenido como texto, pero no ofrece una operación que lea el archivo del entorno local. El contenido completo no puede transferirse de forma íntegra mediante las herramientas actuales sin copiar manualmente el archivo entero; no se publicó una versión parcial ni se declaró éxito.
+- No se conectaron todavía los cuatro mensajes móviles. Se inspeccionó el dispatcher heredado: solo `emergency_activated` pasa el socket; resolución, ubicación y cancelación no lo pasan y usan actualización genérica.
+- Próximo paso: habilitar un canal de transferencia íntegra del archivo o una sesión de edición GitHub que acepte el archivo local; luego publicar y verificar el archivo antes de modificar handlers. No tocar `main`, no fusionar ni desplegar.
