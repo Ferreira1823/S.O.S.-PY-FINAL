@@ -143,3 +143,15 @@
 - Run #355, ID `50936349640`: los cuatro jobs (`police-ios-no-codesign-build`, `backend-and-database`, `police-android-debug-build`, `flutter-static-validation`) terminaron `failure`.
 - La respuesta disponible no incluye `logs_url` ni `steps` para ninguno de los cuatro jobs. No hay evidencia de que los comandos hayan empezado ni de un error de compilación/test. La respuesta tampoco incluye los campos de runner; no se atribuye una causa concreta.
 - Resultado: queda confirmada la corrección del disparador de rama, pero **no** la recuperación de GitHub-hosted runners. B-2026-12-21-08 permanece ABIERTO. No hacer rerun ciego.
+
+
+## B-2026-12-21-09 — Contrato de autenticación móvil ↔ Dashboard sin conciliar
+
+- **Estado:** ABIERTO — bloquea la restauración segura de la pantalla de configuración del Dashboard.
+- **Fuente móvil heredada:** `dashboard_config_screen.dart` guarda URL, token y URL fallback; el token se almacena mediante SharedPreferences en texto plano.
+- **Rama actual:** no contiene `dashboard_config_screen.dart`. Su `StorageService` conserva getters/setters heredados de `dashboard_token`, pero el `ConnectivityService` actual no los utiliza.
+- **Contrato móvil actual:** conexión Socket.IO a `/mobile` con `firebaseIdToken` emitido por FirebaseAuth en el handshake. El token API configurable no forma parte de ese flujo.
+- **Backend heredado:** el `server.js` del ZIP del Dashboard no contiene referencias a Firebase, JWT, handshake auth ni token. No se considera una implementación compatible ni segura para restaurar directamente.
+- **Riesgo:** reintroducir la pantalla como está daría la impresión de que el token API controla la conexión cuando no es consumido por el cliente actual, y mantendría un secreto en almacenamiento no cifrado.
+- **Decisión:** no copiar la pantalla ni usar el token heredado. Mantener la puerta cerrada hasta conciliar middleware backend de Firebase/roles y contrato de Socket.IO/HTTP. Después, decidir si el token API se elimina, se migra a almacenamiento seguro o se reemplaza por credenciales Firebase según el contrato validado.
+- **Validación:** inspección estática de rama y ZIP; no se ejecutaron tests ni builds.
