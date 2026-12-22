@@ -155,3 +155,15 @@
 - **Riesgo:** reintroducir la pantalla como está daría la impresión de que el token API controla la conexión cuando no es consumido por el cliente actual, y mantendría un secreto en almacenamiento no cifrado.
 - **Decisión:** no copiar la pantalla ni usar el token heredado. Mantener la puerta cerrada hasta conciliar middleware backend de Firebase/roles y contrato de Socket.IO/HTTP. Después, decidir si el token API se elimina, se migra a almacenamiento seguro o se reemplaza por credenciales Firebase según el contrato validado.
 - **Validación:** inspección estática de rama y ZIP; no se ejecutaron tests ni builds.
+
+
+## B-2026-12-21-10 — Backend ejecutable ausente para conectar Firebase y RBAC
+
+- **Estado:** ABIERTO — bloqueante para integrar de forma segura la app ciudadana con Dashboard.
+- **Hecho comprobado:** existen módulos aislados `mobile_auth.js`, `authz.js`, `api_route_auth.js`, `mobile_message_queue.js` y `evidence_preview_token.js`; la matriz RBAC tiene prueba unitaria aislada.
+- **Ausencia comprobada en la rama:** `server.js`, `database.js`, handlers Socket.IO, rutas HTTP y frontend. El script de aceptación confirma que sin `server.js`/ `database.js` debe emitir NO-GO.
+- **Riesgo:** no está probado que el token Firebase se verifique durante el handshake `/mobile`, que el UID se fije desde el token, que los roles se resuelvan desde fuente confiable ni que cada mensaje/ruta aplique RBAC. Los bypass de `api_route_auth.js` son peligrosos si los handlers propios no están realmente conectados.
+- **Contrato requerido:** Flutter envía Firebase ID token en Socket.IO `auth.firebaseIdToken`; backend verifica con Firebase Admin y revocación, deriva UID de claims verificados, carga rol institucional desde base de datos confiable y autoriza cada acción por permiso. Ignorar UID/rol enviados por cliente. Las rutas móviles/preview excluidas del HMAC deben tener autenticación propia probada.
+- **Decisión:** no reintroducir `dashboardToken` como secreto estático en el móvil; no crear un servidor nuevo a partir de suposiciones; no habilitar bypass de autenticación sin handler protegido.
+- **Dato necesario:** fuente maestra del backend ejecutable compatible con la base de datos y sus rutas/handlers, para revisión e incorporación selectiva. No incluir `.env`, credenciales de servicio, tokens, bases con datos reales ni evidencias privadas.
+- **Validación pendiente:** tests de verificación token válido/ausente/revocado, handshake Socket.IO, UID ajeno, resolución de rol, permisos por mensaje y rutas HTTP; pruebas integradas con Firebase de staging.
