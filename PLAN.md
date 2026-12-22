@@ -413,3 +413,10 @@
 - La integración GitHub disponible permite crear blobs/archivos pasando el contenido como texto, pero no ofrece una operación que lea el archivo del entorno local. El contenido completo no puede transferirse de forma íntegra mediante las herramientas actuales sin copiar manualmente el archivo entero; no se publicó una versión parcial ni se declaró éxito.
 - No se conectaron todavía los cuatro mensajes móviles. Se inspeccionó el dispatcher heredado: solo `emergency_activated` pasa el socket; resolución, ubicación y cancelación no lo pasan y usan actualización genérica.
 - Próximo paso: habilitar un canal de transferencia íntegra del archivo o una sesión de edición GitHub que acepte el archivo local; luego publicar y verificar el archivo antes de modificar handlers. No tocar `main`, no fusionar ni desplegar.
+
+
+## Actualización — estado de integración de propiedad móvil — 22/12/2026
+
+- La adaptación local `database.js` está disponible (755 líneas; SHA-256 `72ac9dcbd0a0f9ab1bce5d8cab14535c0b4e60b4bc2ebc5bbae29d7cac522f71`) y pasó validaciones de sintaxis y tests de contrato simulados en la iteración previa.
+- La ruta `dashboard/emergency-dashboard-master/database.js` sigue ausente en la rama remota. No se pudo transferir el archivo porque las herramientas GitHub conectadas no admiten leer rutas del entorno local ni subir archivos locales directamente.
+- Se detiene la integración de los cuatro mensajes móviles hasta publicar y verificar íntegramente la capa de datos; no se reemplaza el archivo por una reconstrucción parcial.
