@@ -318,3 +318,13 @@
 - **Impacto:** los cuatro handlers móviles permanecen sin cambios; no se debe habilitar el servidor.
 - **Próximo paso atómico:** obtener un mecanismo de transferencia de archivo completo hacia GitHub. Tras publicar, verificar SHA y recuperar el archivo remoto para comprobar integridad; recién entonces conectar los cuatro handlers con UID obtenido exclusivamente de `socket.data.uid`.
 - **Seguridad:** `main` intacta; no hubo merge ni despliegue.
+
+
+## Actualización — transferencia íntegra database.js bloqueada — 22/12/2026
+
+- Verificación remota: `dashboard/emergency-dashboard-master/database.js` y `dashboard/emergency-dashboard-master/server.js` continúan ausentes en `integration/backend-monitoring-e2e-2026-12-21` (GitHub 404).
+- Verificación local: la adaptación existe en el entorno de trabajo como `database.js`, 755 líneas, SHA-256 `72ac9dcbd0a0f9ab1bce5d8cab14535c0b4e60b4bc2ebc5bbae29d7cac522f71`; los tests de contrato previos pasaron con adaptador simulado. Esto no constituye validación contra sqlite3 Node real.
+- Límite operativo confirmado: las acciones GitHub disponibles aceptan contenido UTF-8/base64 como argumento, pero no aceptan una ruta de archivo del entorno de trabajo ni pueden leer `/tmp/sospy-src/...`. No existe en las herramientas disponibles una acción de transferencia binaria/local-file hacia GitHub.
+- Decisión: no reconstruir ni truncar manualmente el archivo de 25 KB, porque podría perder métodos existentes de la capa de datos. No crear un `database.js` incompleto ni declarar la publicación.
+- Los cuatro handlers móviles NO se modifican todavía: requieren la capa de datos publicada y verificada para usar `socket.data.uid` en creación, lectura y mutaciones.
+- Próximo paso bloqueado: habilitar un canal de carga del archivo local a la rama de integración (por ejemplo, Git push desde un entorno autenticado o carga del archivo como adjunto accesible para la integración). Después verificar SHA remoto y ejecutar pruebas reales; solo entonces adaptar los cuatro handlers.
