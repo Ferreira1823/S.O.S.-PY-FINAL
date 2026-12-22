@@ -204,3 +204,15 @@
 - Commits publicados: `2b95bc4df38e8ceff4aa4e9032af48100a2fec42`, `c78ffc788055370ce03c7089755d0261c10fac48`, `ae0054c815fcc19655a10a7422784e2637aca21b`.
 - Validación: revisión posterior de los dos archivos desde GitHub y comprobación de imports/rutas contra archivos existentes. **No ejecutado:** Flutter tests ni `flutter analyze`; el SDK local no está disponible y el bloqueo de runners permanece. No se declara PASS de ejecución.
 - **Próxima tarea:** inspeccionar el flujo de configuración del Dashboard y su token de acceso para diseñar una integración compatible con la autenticación Firebase vigente, sin reintroducir credenciales en texto plano.
+
+
+### Seguimiento confirmado — workflow #354 (22/12/2026 UTC)
+
+- Run ID: `50905961582`, commit `e94e6fb89807d5e204cb94536daa73c32ba88307`, intento 3.
+- Consulta actual de jobs: los cuatro (`backend-and-database`, `flutter-static-validation`, `police-android-debug-build`, `police-ios-no-codesign-build`) terminaron `failure`.
+- La respuesta disponible devuelve `steps=null` y `logs_url=null` para los cuatro jobs. La descarga de logs ya había respondido 404 BlobNotFound. Esta interfaz no expone en esta respuesta los campos completos de runner; por ello no se vuelve a afirmar un `runner_id=0` para este run sin evidencia visible.
+- Resultado: no hay evidencia de que haya arrancado Flutter, Node, SQLite, Gradle o Xcode. Tampoco hay evidencia suficiente para identificar la causa raíz ni para corregirla desde el YAML.
+- El workflow mantiene un defecto independiente de disparadores: filtra la rama `integración/**` (con tilde), mientras la rama de integración real es `integration/backend-monitoring-e2e-2026-12-21` (sin tilde). Esto puede impedir disparos por push a la rama real; **no explica** el fallo de jobs del run #354, que se originó por `pull_request`. Se deja para una tarea atómica separada.
+- No se inicia otro rerun ni se modifica el workflow en esta iteración. El siguiente paso para resolver el aprovisionamiento requiere investigación de GitHub Support sobre el run #354 y los runs previos #342–#343, con labels `ubuntu-latest`/`macos-latest`, jobs fallidos antes de pasos y ausencia de logs.
+- Las herramientas conectadas permiten inspeccionar y reintentar runs, pero no exponen la administración de Actions/billing ni la apertura de casos de soporte. No se puede afirmar que el runner esté reparado desde esta sesión.
+- Las pruebas PIN, `flutter analyze`, backend/database y builds siguen sin ejecutar. Mantener cerrada la puerta de calidad hasta obtener un job que arranque y produzca logs.
