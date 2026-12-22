@@ -451,3 +451,5 @@
 - Commit: `f4cf05a47520308e88ed9fdaebb0e9efd6e83106`.
 - GitHub registró el run `51145513164` como `queued` al momento de la consulta. Esto confirma que el workflow fue aceptado, pero todavía no confirma asignación de runner ni ejecución de pasos.
 - Próximo criterio: si inicia y reporta `SOSPY_RUNNER_SMOKE_TEST=PASS`, investigar por separado el workflow Flutter; si no sale de cola o falla antes del primer paso, conservar el bloqueo de Actions/cuota/política sin tocar código de aplicación.
+
+- **Resultado final del smoke test:** run `51145513164` terminó `failure`; job `157952048532` sin `steps` ni `logs_url`. La descarga de logs devolvió `404 BlobNotFound`. El runner mínimo tampoco llegó a ofrecer evidencia de ejecución. No se modifica código Flutter/dashboard porque la prueba aislada falla antes de demostrar que el entorno ejecute comandos.
