@@ -453,3 +453,13 @@
 - Próximo criterio: si inicia y reporta `SOSPY_RUNNER_SMOKE_TEST=PASS`, investigar por separado el workflow Flutter; si no sale de cola o falla antes del primer paso, conservar el bloqueo de Actions/cuota/política sin tocar código de aplicación.
 
 - **Resultado final del smoke test:** run `51145513164` terminó `failure`; job `157952048532` sin `steps` ni `logs_url`. La descarga de logs devolvió `404 BlobNotFound`. El runner mínimo tampoco llegó a ofrecer evidencia de ejecución. No se modifica código Flutter/dashboard porque la prueba aislada falla antes de demostrar que el entorno ejecute comandos.
+
+
+## Diagnóstico de facturación Actions — 22/12/2026
+
+- El repositorio `Ferreira1823/S.O.S.-PY-FINAL` es privado y su propietario es `Ferreira1823`; `jorgefepa1996` es la cuenta colaboradora usada para las operaciones de código.
+- GitHub documenta que el uso de Actions en repositorios privados se factura al propietario del repositorio, no a quien dispara el workflow.
+- La página pública de estado de GitHub informa Actions operativo el 22/12/2026; no hay incidente general reportado para esa fecha.
+- El smoke test `51145513164` confirma fallo previo a la ejecución: job `157952048532`, `runner_id=0`, `runner_name` vacío, `steps=[]`, sin logs (`404 BlobNotFound`).
+- Hipótesis prioritaria a verificar en facturación del propietario: presupuesto/límite de gasto de Actions, uso incluido agotado o restricción de pago/cuenta. No está confirmada porque la conexión GitHub disponible no expone datos de facturación.
+- No se modificará el código Flutter/Android para intentar corregir este fallo de asignación.
