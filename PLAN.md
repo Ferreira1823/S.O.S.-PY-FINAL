@@ -216,3 +216,14 @@
 - No se inicia otro rerun ni se modifica el workflow en esta iteración. El siguiente paso para resolver el aprovisionamiento requiere investigación de GitHub Support sobre el run #354 y los runs previos #342–#343, con labels `ubuntu-latest`/`macos-latest`, jobs fallidos antes de pasos y ausencia de logs.
 - Las herramientas conectadas permiten inspeccionar y reintentar runs, pero no exponen la administración de Actions/billing ni la apertura de casos de soporte. No se puede afirmar que el runner esté reparado desde esta sesión.
 - Las pruebas PIN, `flutter analyze`, backend/database y builds siguen sin ejecutar. Mantener cerrada la puerta de calidad hasta obtener un job que arranque y produzca logs.
+
+
+## Iteración completada: corrección del workflow de integración — 21/12/2026
+
+- Inspeccionado el archivo real `.github/workflows/verify.yml` en la rama activa antes de editar.
+- Corregidos los filtros `push.branches` y `pull_request.branches` de `integración/**` a `integration/**`, que ahora coincide con el nombre real de la rama de integración.
+- Corregida la opción inexistente `ditto --keyParent` a `ditto --keepParent` en el empaquetado iOS. La documentación de Apple confirma la sintaxis `ditto -c -k --keepParent <PathToDirectory> <PathToZip>`.
+- La indentación de los cuatro jobs ya era correcta; se conservó sin cambios.
+- Validación realizada: comprobación de sustituciones, ausencia de los valores erróneos y presencia de los dos jobs policiales bajo `jobs:`. No se ejecutó un workflow, build ni test; no se declara validación CI PASS.
+- Esta corrección resuelve defectos independientes del workflow, pero **no demuestra que GitHub-hosted runners estén disponibles**. B-2026-12-21-08 continúa ABIERTO.
+- Commit del workflow: 0890fce77eb064be259248375de0413ea074b13c.
