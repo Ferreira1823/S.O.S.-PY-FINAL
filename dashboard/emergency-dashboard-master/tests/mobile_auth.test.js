@@ -18,6 +18,19 @@ async function invoke(middleware, socket) {
 }
 
 (async () => {
+  let revokedCheck;
+  const realVerifier = createFirebaseTokenVerifier({
+    auth: { verifyIdToken: async (_token, checkRevoked) => {
+      revokedCheck = checkRevoked;
+      return { uid: 'revocation-checked-user', exp: 1900000001 };
+    } }
+  });
+  const revocationMiddleware = createMobileSocketAuthMiddleware({ verifyFirebaseIdToken: realVerifier });
+  const revocationSocket = { handshake: { auth: { firebaseIdToken: 'r'.repeat(30) } } };
+  assert.equal(await invoke(revocationMiddleware, revocationSocket), undefined);
+  assert.equal(revokedCheck, true, 'Firebase revocation checking must remain enabled');
+  assert.equal(revocationSocket.data.uid, 'revocation-checked-user');
+
   let verifiedToken;
   const middleware = createMobileSocketAuthMiddleware({
     verifyFirebaseIdToken: async (token) => {
