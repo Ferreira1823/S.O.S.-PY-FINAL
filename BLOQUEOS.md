@@ -286,3 +286,13 @@
 - **Configuración adicional:** no se encontraron orígenes web de despliegue confirmados para `DASHBOARD_CORS_ORIGINS`. La política ya falla cerrado si falta la variable; no usar `*` ni inventar valores.
 - **Validación:** inspección estática de `server.js`/`database.js` originales y middleware actual. No se ejecutaron pruebas SQLite/Express/Socket.IO integradas.
 - **Siguiente tarea atómica:** migración y tests de propiedad de emergencias por UID. Solo después conectar el entrypoint completo con Firebase, RBAC y CORS.
+
+
+## B-2026-12-22-15 — Integración runtime de propiedad por UID pendiente
+
+- **Estado:** PARCIAL — primitivas y tests publicados; handlers todavía no conectados.
+- **Implementado:** `emergency_ownership.js` añade `owner_uid` idempotentemente a `emergencies`, exige UID Firebase verificado al insertar, consulta por `id AND owner_uid` y actualiza con `WHERE id AND owner_uid` en una sola sentencia para evitar TOCTOU.
+- **Pruebas:** suite Node de contrato con adaptador SQLite simulado PASS; prueba SQLite independiente de migración/aislamiento PASS. No se ejecutó el módulo contra `sqlite3` Node porque el paquete no está instalado en este entorno.
+- **Importante:** los registros históricos reciben `owner_uid = NULL` y quedan sin acceso móvil por titularidad; no se inventa un propietario retroactivo.
+- **Pendiente:** `database.js` y `server.js` siguen ausentes de la rama; el helper no está conectado al runtime. No habilitar `/mobile` ni afirmar que las mutaciones móviles están protegidas hasta integrar y probar todos los handlers con `socket.data.uid`.
+- **Siguiente paso:** recuperar la capa de datos del ZIP e integrar la migración y los métodos de propiedad; adaptar handlers móviles para crear con UID autenticado y usar operaciones scoped en toda mutación.
